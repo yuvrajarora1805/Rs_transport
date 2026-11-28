@@ -143,7 +143,13 @@ export class AuthService {
     const userId = (reqRes.rows[0] as any)?.user_id;
     if (userId) {
       await this.db.query(
-        "UPDATE users SET temp_unlocked_until = STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s') WHERE id = ?",
+        `UPDATE users
+         SET temp_unlocked_until = CASE
+           WHEN STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s') <= NOW()
+             THEN DATE_ADD(STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
+           ELSE STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s')
+         END
+         WHERE id = ?`,
         [userId],
       );
     }
