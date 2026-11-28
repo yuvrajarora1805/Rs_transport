@@ -41,7 +41,8 @@ export class WhatsappService {
 
   async sendText(message: string, overridePhone?: string) {
     const baseUrl = (process.env.OPENWA_URL || 'https://wa.omvky.com').replace(/\/+$/, '');
-    const apiKey = process.env.OPENWA_API_KEY || 'owa_k1_6ce08c708d353c302008fa31e4b4b2018ffa524bc593c9f774aa79415e851f06';
+    const apiKey = process.env.OPENWA_API_KEY || 'owa_k1_fae92feb8e80f87ccde42e9e269b42e57bc799b0f26a2685d81262d6d6f3e95d';
+    const sessionId = process.env.OPENWA_SESSION_ID || '8eee58f9-91c7-4eb1-8c42-21dcd46bf4f2';
     let targets: string[] = [];
     if (overridePhone) {
       const digits = overridePhone.replace(/\D/g, '');
@@ -52,26 +53,27 @@ export class WhatsappService {
     }
 
     for (const phone of targets) {
-      const chatId = phone.includes('@') ? phone : `${phone}@c.us`;
+      const to = phone.replace(/@c\.us$/, '');
       try {
-        const res = await fetch(`${baseUrl}/sendText`, {
+        const res = await fetch(`${baseUrl}/api/sessions/${sessionId}/messages/send-text`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`,
             'x-api-key': apiKey,
           },
-          body: JSON.stringify({ args: { to: chatId, content: message } }),
+          body: JSON.stringify({ to, text: message }),
         });
         if (!res.ok) {
-          this.logger.warn(`WhatsApp send to ${chatId} failed: HTTP ${res.status}`);
+          this.logger.warn(`WhatsApp send to ${to} failed: HTTP ${res.status}`);
         } else {
-          this.logger.log(`WhatsApp sent to ${chatId}`);
+          this.logger.log(`WhatsApp sent to ${to}`);
         }
       } catch (err: any) {
-        this.logger.warn(`WhatsApp error (${chatId}): ${err.message}`);
+        this.logger.warn(`WhatsApp error (${to}): ${err.message}`);
       }
     }
     return { success: true, sentTo: targets.length };
   }
 }
+
