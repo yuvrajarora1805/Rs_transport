@@ -98,20 +98,21 @@ export class AuthService {
     return { id, username: body.username, fullName: body.fullName || body.username, role, assignedCompany: company };
   }
 
-  async updateUser(id: string, body: { fullName?: string; role?: string; password?: string; accessStart?: string; accessEnd?: string }) {
+  async updateUser(id: string, body: { fullName?: string; role?: string; password?: string; accessStart?: string; accessEnd?: string; assignedCompany?: string }) {
     const role = body.role === 'ADMIN' || body.role === 'SUPER_ADMIN' ? body.role : 'MANAGER';
     const start = body.accessStart || '09:00';
     const end = body.accessEnd || '19:00';
+    const assignedCompany = body.assignedCompany || 'ALL';
     if (body.password && body.password.trim().length >= 6) {
       const hash = await bcrypt.hash(body.password.trim(), 10);
       await this.db.query(
-        'UPDATE users SET full_name = ?, role = ?, password_hash = ?, access_start = ?, access_end = ? WHERE id = ?',
-        [body.fullName || '', role, hash, start, end, id],
+        'UPDATE users SET full_name = ?, role = ?, password_hash = ?, access_start = ?, access_end = ?, assigned_company = ? WHERE id = ?',
+        [body.fullName || '', role, hash, start, end, assignedCompany, id],
       );
     } else {
       await this.db.query(
-        'UPDATE users SET full_name = ?, role = ?, access_start = ?, access_end = ? WHERE id = ?',
-        [body.fullName || '', role, start, end, id],
+        'UPDATE users SET full_name = ?, role = ?, access_start = ?, access_end = ?, assigned_company = ? WHERE id = ?',
+        [body.fullName || '', role, start, end, assignedCompany, id],
       );
     }
     return { success: true, id };

@@ -529,6 +529,7 @@ export default function ApprovalsPage() {
                       password: editingUser.password || undefined,
                       accessStart: editingUser.access_start || '09:00',
                       accessEnd: editingUser.access_end || '19:00',
+                      assignedCompany: editingUser.assigned_company || 'ALL',
                     }),
                   });
                   setEditingUser(null);
