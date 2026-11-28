@@ -41,6 +41,26 @@ export class AuthService {
     }
 
     const payload = { sub: user.id, username: user.username, role: user.role };
+    await this.activityService.logAction(user, 'LOGIN', 'auth', user.id, `${user.role} ${user.username} logged in`);
+    return {
+      success: true,
+      token: this.jwtService.sign(payload),
+      user: {
+        id: user.id,
+        username: user.username,
+        fullName: user.full_name,
+        role: user.role,
+        assignedCompany: (user as any).assigned_company || 'ALL',
+      },
+    };
+  }
+
+  async managerLogin(loginDto: LoginDto) {
+    const user = await this.validateUser(loginDto.username, loginDto.password);
+    if (!user || user.role !== 'MANAGER') {
+      throw new UnauthorizedException('Invalid manager credentials');
+    }
+    const payload = { sub: user.id, username: user.username, role: user.role };
     await this.activityService.logAction(user, 'LOGIN', 'auth', user.id, `Manager ${user.username} logged in`);
     return {
       success: true,

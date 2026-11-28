@@ -20,6 +20,12 @@ export class AuthController {
     }
   }
 
+  @Post('manager-login')
+  @HttpCode(HttpStatus.OK)
+  async managerLogin(@Body() loginDto: LoginDto) {
+    return this.authService.managerLogin(loginDto);
+  }
+
   @Get('users')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')

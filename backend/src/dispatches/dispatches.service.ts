@@ -110,7 +110,7 @@ export class DispatchesService {
     if (user?.role === 'MANAGER') {
       await this.db.query(
         'UPDATE dispatches SET approval_status = ?, created_by = ? WHERE id = ?',
-        ['APPROVED', user.id || null, id],
+        ['PENDING', user.id || null, id],
       );
     }
 
