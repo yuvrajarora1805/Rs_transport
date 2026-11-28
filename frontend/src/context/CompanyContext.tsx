@@ -79,6 +79,13 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
   };
 
   const handleToggle = () => {
+    try {
+      const raw = localStorage.getItem('rs_user');
+      const u = raw ? JSON.parse(raw) : null;
+      if (u?.assignedCompany && u.assignedCompany !== 'ALL') {
+        return;
+      }
+    } catch {}
     const next: CompanyCode = activeCode === 'RS_TRANSPORT' ? 'RANBIR_LOGISTICS' : 'RS_TRANSPORT';
     handleSetCompany(next, true);
   };
