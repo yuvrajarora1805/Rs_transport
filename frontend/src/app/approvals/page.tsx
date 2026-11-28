@@ -447,7 +447,7 @@ export default function ApprovalsPage() {
                   <button
                     onClick={async () => {
                       await apiFetch(`/activity/alerts/resolve-party-mismatch/${m.id}`, { method: 'POST' });
-                      loadAll();
+                      fetchData();
                     }}
                     className="shrink-0 px-2 py-0.5 rounded bg-rose-700 hover:bg-rose-800 text-white font-semibold text-[11px] transition-colors"
                   >
