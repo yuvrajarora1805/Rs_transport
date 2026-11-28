@@ -32,7 +32,7 @@ function TripForm() {
   const [tareHistories, setTareHistories] = useState<Record<string, any[]>>({});
 
   const [commonForm, setCommonForm] = useState({
-    tripNo: searchParams.get('srNo') || '', dispatchId: searchParams.get('dispatchId') || '',
+    tripNo: (searchParams.get('srNo') && searchParams.get('srNo') !== 'TRIP') ? searchParams.get('srNo')! : '', dispatchId: searchParams.get('dispatchId') || '',
     destinationId: '', partyId: '', transporterId: '', unloadingDate: '',
   });
 
