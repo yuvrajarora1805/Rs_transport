@@ -494,6 +494,28 @@ export default function ApprovalsPage() {
               <option value="RS_TRANSPORT">RS Transport</option>
               <option value="RANBIR_LOGISTICS">Ranbir Logistics</option>
             </select>
+            {editingUser.role === 'MANAGER' && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Access Start</label>
+                  <input
+                    type="time"
+                    value={editingUser.access_start || '09:00'}
+                    onChange={(e) => setEditingUser({ ...editingUser, access_start: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">Access End</label>
+                  <input
+                    type="time"
+                    value={editingUser.access_end || '19:00'}
+                    onChange={(e) => setEditingUser({ ...editingUser, access_end: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  />
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setEditingUser(null)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
               <button

@@ -113,6 +113,16 @@ export class AuthService {
     const row: any = res.rows[0] || {};
     const start = row.access_start || '09:00';
     const end = row.access_end || '19:00';
+    const nowHm = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+    const inWindow = start <= end ? nowHm >= start && nowHm <= end : nowHm >= start || nowHm <= end;
+    if (inWindow) {
+      return { locked: false, accessStart: start, accessEnd: end };
+    }
     const tempUntil = row.temp_unlocked_until ? new Date(row.temp_unlocked_until) : null;
     if (tempUntil && tempUntil > new Date()) {
       return { locked: false, accessStart: start, accessEnd: end, tempUnlockedUntil: tempUntil };
