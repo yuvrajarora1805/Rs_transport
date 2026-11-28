@@ -46,9 +46,10 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle, actions }) => {
         {/* Company Switcher Pill */}
         <SyncStatusBadge />
         <button
-          onClick={toggleCompany}
-          title={`Click to switch firm (Current: ${activeCompany.name})`}
-          className={`flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-all ${
+          onClick={() => canSwitchFirm && toggleCompany()}
+          disabled={!canSwitchFirm}
+          title={canSwitchFirm ? `Click to switch firm (Current: ${activeCompany.name})` : `Assigned firm: ${activeCompany.name}`}
+          className={`flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold shadow-xs transition-all ${!canSwitchFirm ? 'cursor-default' : ''} ${
             activeCompany.code === 'RS_TRANSPORT'
               ? 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300'
               : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300'
