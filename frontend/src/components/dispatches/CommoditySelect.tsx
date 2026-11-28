@@ -104,21 +104,27 @@ export function CommoditySelect({ material, onMaterialChange }: CommoditySelectP
           </select>
         </div>
       ) : (
-        <form onSubmit={handleSaveNewProduct} className="flex gap-2">
+        <div className="flex gap-2">
           <div className="relative flex-1">
             <Tag size={16} className="absolute left-3.5 top-3.5 text-slate-400" />
             <input
               type="text"
               autoFocus
-              required
               placeholder="e.g. Soyabean, Maize, Cotton Seed..."
               value={newProductInput}
               onChange={(e) => setNewProductInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSaveNewProduct();
+                }
+              }}
               className="w-full h-11 pl-10 pr-4 text-sm font-semibold border-2 border-blue-500 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white"
             />
           </div>
           <button
-            type="submit"
+            type="button"
+            onClick={() => handleSaveNewProduct()}
             className="px-4 h-11 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-colors shrink-0"
           >
             <Check size={15} /> Add to List
@@ -134,7 +140,7 @@ export function CommoditySelect({ material, onMaterialChange }: CommoditySelectP
           >
             <X size={16} />
           </button>
-        </form>
+        </div>
       )}
     </div>
   );
