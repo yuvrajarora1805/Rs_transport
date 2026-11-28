@@ -106,13 +106,15 @@ export const Sidebar: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button
-              onClick={toggleCompany}
-              title="Switch Firm"
-              className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors shrink-0"
-            >
-              <ArrowLeftRight size={15} />
-            </button>
+            {(!(user as any)?.assignedCompany || (user as any).assignedCompany === 'ALL') && (
+              <button
+                onClick={toggleCompany}
+                title="Switch Firm"
+                className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors shrink-0"
+              >
+                <ArrowLeftRight size={15} />
+              </button>
+            )}
             <button
               onClick={close}
               className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg lg:hidden transition-colors"
