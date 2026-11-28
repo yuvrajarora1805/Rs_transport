@@ -418,7 +418,7 @@ export default function ApprovalsPage() {
               Send EOD Email Now
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-xl border border-amber-200 p-4">
               <h3 className="font-bold text-amber-900 text-sm mb-2">Dispatches Without Diesel ({alerts.dispatchesWithoutFuel?.length || 0})</h3>
               {(alerts.dispatchesWithoutFuel || []).slice(0, 8).map((d: any) => (
@@ -435,6 +435,14 @@ export default function ApprovalsPage() {
               <h3 className="font-bold text-blue-900 text-sm mb-2">Pending Pump Settlements ({alerts.pendingPumpSettlements?.length || 0})</h3>
               {(alerts.pendingPumpSettlements || []).slice(0, 8).map((p: any) => (
                 <p key={p.id} className="text-xs text-slate-600 py-1 border-b border-slate-100">{p.name} • ₹{p.balance}</p>
+              ))}
+            </div>
+            <div className="bg-white rounded-xl border border-purple-200 p-4">
+              <h3 className="font-bold text-purple-900 text-sm mb-2">Party Mismatch ({alerts.partyMismatch?.length || 0})</h3>
+              {(alerts.partyMismatch || []).slice(0, 8).map((m: any) => (
+                <p key={m.id} className="text-xs text-slate-600 py-1 border-b border-slate-100">
+                  <b>{m.trip_no}</b> ({m.truck_no}): {m.booking_source} → {m.unloading_party}
+                </p>
               ))}
             </div>
           </div>
