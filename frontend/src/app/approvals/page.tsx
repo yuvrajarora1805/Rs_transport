@@ -368,6 +368,11 @@ export default function ApprovalsPage() {
                       Revoke / Lock
                     </button>
                   )}
+                  {u.role === 'MANAGER' && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                      {u.assigned_company === 'RS_TRANSPORT' ? 'RS Transport' : u.assigned_company === 'RANBIR_LOGISTICS' ? 'Ranbir Logistics' : 'All Firms'}
+                    </span>
+                  )}
                   <button
                     type="button"
                     title="Edit User"
