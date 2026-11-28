@@ -20,6 +20,7 @@ interface DataTableProps<T> {
   stickyFirstColumn?: boolean;
   disablePagination?: boolean;
   maxHeight?: string;
+  rowClassName?: (row: T) => string;
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -33,6 +34,7 @@ export function DataTable<T extends Record<string, any>>({
   stickyFirstColumn = true,
   disablePagination = false,
   maxHeight,
+  rowClassName,
 }: DataTableProps<T>) {
   const [search, setSearch] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -193,7 +195,7 @@ export function DataTable<T extends Record<string, any>>({
               </tr>
             ) : (
               paginatedData.map((row, rowIdx) => (
-                <tr key={rowIdx} className="group hover:bg-slate-50/90 transition-colors">
+                <tr key={rowIdx} className={`group transition-colors ${rowClassName ? rowClassName(row) : 'hover:bg-slate-50/90'}`}>
                   {columns.map((col, colIdx) => {
                     const isSticky = stickyFirstColumn && colIdx === 0;
                     return (

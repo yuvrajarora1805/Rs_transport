@@ -64,12 +64,20 @@ export default function TripsPage() {
     { key: 'destination', header: 'Destination', render: (row) => row.destination?.name || (row as any).destination_name || '-' },
     {
       key: 'party', header: 'Party / Transporter',
-      render: (row) => (
-        <div>
-          <span className="font-semibold text-slate-800">{row.party?.name || (row as any).party_name || '-'}</span>
-          <p className="text-[10px] text-blue-700 font-bold">{(row as any).transporter_name || row.transporter?.name || (row as any).company_code || 'RS Transport'}</p>
-        </div>
-      ),
+      render: (row) => {
+        const partyName = row.party?.name || (row as any).party_name || '-';
+        const sourceName = (row as any).source_name;
+        const isMismatch = Boolean(sourceName && partyName !== '-' && sourceName.trim().toLowerCase() !== partyName.trim().toLowerCase());
+        return (
+          <div>
+            <span className={`font-semibold ${isMismatch ? 'text-rose-700' : 'text-slate-800'}`}>{partyName}</span>
+            {isMismatch && (
+              <p className="text-[10px] font-bold text-rose-600">⚠️ Booking: {sourceName}</p>
+            )}
+            <p className="text-[10px] text-blue-700 font-bold">{(row as any).transporter_name || row.transporter?.name || (row as any).company_code || 'RS Transport'}</p>
+          </div>
+        );
+      },
     },
     { key: 'netWeight', header: 'Weight (MT)', render: (row) => `${Number(row.netWeight || (row as any).net_weight).toFixed(2)} MT` },
     { key: 'ratePerUnit', header: 'Rate (₹/MT)', render: (row) => `₹${Number(row.ratePerUnit || (row as any).rate_per_unit).toFixed(2)}` },
@@ -187,6 +195,12 @@ export default function TripsPage() {
           dateKey="unloadingDate"
           searchKey="tripNo"
           searchPlaceholder="Search trip number..."
+          rowClassName={(row) => {
+            const partyName = row.party?.name || (row as any).party_name || '';
+            const sourceName = (row as any).source_name || '';
+            const isMismatch = Boolean(sourceName && partyName && sourceName.trim().toLowerCase() !== partyName.trim().toLowerCase());
+            return isMismatch ? 'bg-rose-50 hover:bg-rose-100/80 border-l-4 border-l-rose-500' : 'hover:bg-slate-50/90';
+          }}
           emptyMessage="No trips registered yet"
         />
       </div>
