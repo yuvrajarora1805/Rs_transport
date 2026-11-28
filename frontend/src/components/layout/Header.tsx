@@ -4,6 +4,7 @@ import React from 'react';
 import { Bell, Search, ArrowLeftRight, Menu } from 'lucide-react';
 import { useCompany } from '../../context/CompanyContext';
 import { useMobileNav } from '../../context/MobileNavContext';
+import { useAuth } from '../../context/AuthContext';
 import { SyncStatusBadge } from './SyncStatusBadge';
 
 interface HeaderProps {
@@ -15,6 +16,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ title, subtitle, actions }) => {
   const { activeCompany, toggleCompany } = useCompany();
   const { toggle } = useMobileNav();
+  const { user } = useAuth();
+  const canSwitchFirm = !(user as any)?.assignedCompany || (user as any).assignedCompany === 'ALL';
 
   return (
     <header className="h-16 lg:h-20 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
@@ -60,9 +63,9 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle, actions }) => {
           </div>
           <div className="text-left hidden sm:block">
             <p className="leading-tight font-bold tracking-tight">{activeCompany.name}</p>
-            <p className="text-[10px] opacity-75 font-medium leading-none">Switch Firm</p>
+            {canSwitchFirm && <p className="text-[10px] opacity-75 font-medium leading-none">Switch Firm</p>}
           </div>
-          <ArrowLeftRight size={13} className="opacity-60 ml-0.5 sm:ml-1" />
+          {canSwitchFirm && <ArrowLeftRight size={13} className="opacity-60 ml-0.5 sm:ml-1" />}
         </button>
 
         <div className="relative hidden xl:block">
