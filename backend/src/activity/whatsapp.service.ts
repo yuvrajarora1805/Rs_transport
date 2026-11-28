@@ -53,7 +53,7 @@ export class WhatsappService {
     }
 
     for (const phone of targets) {
-      const to = phone.replace(/@c\.us$/, '');
+      const chatId = phone.includes('@') ? phone : `${phone}@c.us`;
       try {
         const res = await fetch(`${baseUrl}/api/sessions/${sessionId}/messages/send-text`, {
           method: 'POST',
@@ -62,15 +62,15 @@ export class WhatsappService {
             Authorization: `Bearer ${apiKey}`,
             'x-api-key': apiKey,
           },
-          body: JSON.stringify({ to, text: message }),
+          body: JSON.stringify({ chatId, text: message }),
         });
         if (!res.ok) {
-          this.logger.warn(`WhatsApp send to ${to} failed: HTTP ${res.status}`);
+          this.logger.warn(`WhatsApp send to ${chatId} failed: HTTP ${res.status}`);
         } else {
-          this.logger.log(`WhatsApp sent to ${to}`);
+          this.logger.log(`WhatsApp sent to ${chatId}`);
         }
       } catch (err: any) {
-        this.logger.warn(`WhatsApp error (${to}): ${err.message}`);
+        this.logger.warn(`WhatsApp error (${chatId}): ${err.message}`);
       }
     }
     return { success: true, sentTo: targets.length };
