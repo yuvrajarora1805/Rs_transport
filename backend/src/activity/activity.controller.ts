@@ -55,6 +55,12 @@ export class ActivityController {
     return this.activityService.getAlerts();
   }
 
+  @Post('alerts/resolve-party-mismatch/:tripId')
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  resolvePartyMismatch(@Param('tripId') tripId: string, @Req() req: any) {
+    return this.activityService.resolvePartyMismatch(tripId, req.user);
+  }
+
   @Post('alerts/send-eod-email')
   @Roles('SUPER_ADMIN', 'ADMIN')
   sendEodEmail(@Body('to') to?: string) {

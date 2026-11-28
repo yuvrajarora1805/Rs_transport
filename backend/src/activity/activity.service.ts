@@ -181,5 +181,32 @@ export class ActivityService {
     await this.db.query('DELETE FROM notification_emails WHERE id = ?', [id]);
     return { success: true, id };
   }
+
+  async resolvePartyMismatch(tripId: string, user?: any) {
+    const tripRes = await this.db.query(
+      `SELECT t.id, t.trip_no, s.name AS booking_source
+       FROM trips t
+       JOIN dispatches d ON t.dispatch_id = d.id
+       JOIN sources s ON d.source_id = s.id
+       WHERE t.id = ?`,
+      [tripId],
+    );
+    const trip = tripRes.rows[0];
+    if (!trip || !trip.booking_source) {
+      throw new BadRequestException('Trip or linked dispatch booking source not found');
+    }
+    const existingParty = await this.db.query(
+      'SELECT id FROM parties WHERE LOWER(TRIM(name)) = LOWER(TRIM(?)) LIMIT 1',
+      [trip.booking_source],
+    );
+    let partyId = existingParty.rows[0]?.id;
+    if (!partyId) {
+      partyId = uuidv4();
+      await this.db.query('INSERT INTO parties (id, name) VALUES (?, ?)', [partyId, trip.booking_source.trim()]);
+    }
+    await this.db.query('UPDATE trips SET party_id = ? WHERE id = ?', [partyId, tripId]);
+    await this.logAction(user, 'UPDATE', 'trips', tripId, `Resolved party mismatch on Trip ${trip.trip_no} → ${trip.booking_source}`);
+    return { success: true, tripId, partyId, partyName: trip.booking_source };
+  }
 }
 

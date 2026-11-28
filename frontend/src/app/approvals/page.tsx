@@ -440,9 +440,20 @@ export default function ApprovalsPage() {
             <div className="bg-rose-50 rounded-xl border border-rose-300 p-4">
               <h3 className="font-bold text-rose-800 text-sm mb-2">Party Mismatch ({alerts.partyMismatch?.length || 0})</h3>
               {(alerts.partyMismatch || []).slice(0, 8).map((m: any) => (
-                <p key={m.id} className="text-xs text-rose-700 py-1 border-b border-rose-200">
-                  <b>{m.trip_no}</b> ({m.truck_no}): {m.booking_source} → {m.unloading_party}
-                </p>
+                <div key={m.id} className="flex items-center justify-between gap-2 text-xs text-rose-700 py-1.5 border-b border-rose-200">
+                  <span>
+                    <b>{m.trip_no}</b> ({m.truck_no}): {m.booking_source} → {m.unloading_party}
+                  </span>
+                  <button
+                    onClick={async () => {
+                      await apiFetch(`/activity/alerts/resolve-party-mismatch/${m.id}`, { method: 'POST' });
+                      loadAll();
+                    }}
+                    className="shrink-0 px-2 py-0.5 rounded bg-rose-700 hover:bg-rose-800 text-white font-semibold text-[11px] transition-colors"
+                  >
+                    Resolve
+                  </button>
+                </div>
               ))}
             </div>
           </div>
