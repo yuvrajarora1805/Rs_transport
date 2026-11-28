@@ -50,6 +50,7 @@ export class AuthService {
         username: user.username,
         fullName: user.full_name,
         role: user.role,
+        assignedCompany: (user as any).assigned_company || 'ALL',
       },
     };
   }
