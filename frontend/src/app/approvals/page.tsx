@@ -437,10 +437,10 @@ export default function ApprovalsPage() {
                 <p key={p.id} className="text-xs text-slate-600 py-1 border-b border-slate-100">{p.name} • ₹{p.balance}</p>
               ))}
             </div>
-            <div className="bg-white rounded-xl border border-purple-200 p-4">
-              <h3 className="font-bold text-purple-900 text-sm mb-2">Party Mismatch ({alerts.partyMismatch?.length || 0})</h3>
+            <div className="bg-rose-50 rounded-xl border border-rose-300 p-4">
+              <h3 className="font-bold text-rose-800 text-sm mb-2">Party Mismatch ({alerts.partyMismatch?.length || 0})</h3>
               {(alerts.partyMismatch || []).slice(0, 8).map((m: any) => (
-                <p key={m.id} className="text-xs text-slate-600 py-1 border-b border-slate-100">
+                <p key={m.id} className="text-xs text-rose-700 py-1 border-b border-rose-200">
                   <b>{m.trip_no}</b> ({m.truck_no}): {m.booking_source} → {m.unloading_party}
                 </p>
               ))}
