@@ -90,3 +90,4 @@ export function NotificationWhatsappCard() {
     </div>
   );
 }
+

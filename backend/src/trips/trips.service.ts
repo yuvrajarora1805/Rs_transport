@@ -168,6 +168,22 @@ export class TripsService {
       gross_freight: gross.toNumber(),
       slip_image: dto.slipImage,
     });
+    if (dto.dispatchId && dto.partyId) {
+      const dispatchRes = await this.db.query(
+        'SELECT s.name AS booking_source FROM dispatches d JOIN sources s ON d.source_id = s.id WHERE d.id = ?',
+        [dto.dispatchId],
+      );
+      const partyRes = await this.db.query('SELECT name AS unloading_party FROM parties WHERE id = ?', [dto.partyId]);
+      const bookingSource = dispatchRes.rows[0]?.booking_source;
+      const unloadingParty = partyRes.rows[0]?.unloading_party;
+      if (bookingSource && unloadingParty && bookingSource.trim().toLowerCase() !== unloadingParty.trim().toLowerCase()) {
+        this.mailService.sendPartyMismatchAlert({
+          tripNo: dto.tripNo,
+          bookingSource,
+          unloadingParty,
+        });
+      }
+    }
 
     return this.findOne(id);
   }

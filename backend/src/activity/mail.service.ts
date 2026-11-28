@@ -264,5 +264,43 @@ export class MailService implements OnModuleInit {
       this.logger.warn(`Payment email failed: ${err.message}`);
     }
   }
+
+  async sendPartyMismatchAlert(data: { tripNo: string; bookingSource: string; unloadingParty: string }) {
+    try {
+      const to = await this.getRecipients();
+      const html = `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;background:#fff1f2;padding:24px;">
+          <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:2px solid #fda4af;">
+            <div style="background:#be123c;color:#ffffff;padding:18px 24px;">
+              <h2 style="margin:0;font-size:18px;">⚠️ Party Mismatch Alert — Trip #${data.tripNo}</h2>
+              <p style="margin:4px 0 0;font-size:12px;color:#ffe4e6;">Booking Source does not match Unloading Party</p>
+            </div>
+            <div style="padding:20px 24px;">
+              <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Trip No</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;font-weight:bold;color:#be123c;">#${data.tripNo}</td></tr>
+                <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Booking Source (Dispatch)</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;font-weight:bold;">${data.bookingSource}</td></tr>
+                <tr><td style="padding:8px;color:#64748b;">Unloading Party (Trip)</td><td style="padding:8px;font-weight:bold;color:#be123c;">${data.unloadingParty}</td></tr>
+              </table>
+            </div>
+            <div style="background:#fff1f2;padding:12px 24px;font-size:11px;color:#9f1239;text-align:center;">
+              RS Transport ERP • Instant Party Mismatch Alert
+            </div>
+          </div>
+        </div>
+      `;
+      const info = await this.createTransport().sendMail({
+        from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
+        to,
+        subject: `⚠️ Party Mismatch Alert: Trip #${data.tripNo} (${data.bookingSource} ≠ ${data.unloadingParty})`,
+        html,
+      });
+      this.logger.log(`Party mismatch email sent to ${to}: ${info.messageId}`);
+      await this.whatsappService.sendText(
+        `⚠️ *Party Mismatch Alert*\nTrip No: *#${data.tripNo}*\nBooking Source: ${data.bookingSource}\nUnloading Party: *${data.unloadingParty}*\nPlease review in Approvals / Alerts.`,
+      );
+    } catch (err: any) {
+      this.logger.warn(`Party mismatch alert failed: ${err.message}`);
+    }
+  }
 }
 
