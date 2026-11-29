@@ -22,6 +22,9 @@ export default function ManagerLoginPage() {
         body: JSON.stringify({ username, password }),
       });
       if (res?.token && res?.user) {
+        if (res.user.assignedCompany && res.user.assignedCompany !== 'ALL') {
+          localStorage.setItem('rs_selected_company', res.user.assignedCompany);
+        }
         localStorage.setItem('rs_token', res.token);
         localStorage.setItem('rs_user', JSON.stringify(res.user));
         router.push('/dashboard');

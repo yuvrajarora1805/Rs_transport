@@ -26,6 +26,12 @@ export class AuthController {
     return this.authService.managerLogin(loginDto);
   }
 
+  @Get('me')
+  @UseGuards(AuthGuard('jwt'))
+  async getMe(@Req() req: any) {
+    return this.authService.getMe(req.user?.sub || req.user?.id);
+  }
+
   @Get('users')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')

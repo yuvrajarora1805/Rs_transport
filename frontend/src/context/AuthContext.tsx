@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User } from '../types';
+import { getApiBase } from '../lib/api';
 
 interface AuthContextType {
   user: User | null;
@@ -31,8 +32,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const savedUser = localStorage.getItem('rs_user');
     if (savedToken && savedUser) {
       try {
+        const parsedUser = JSON.parse(savedUser);
         setToken(savedToken);
-        setUser(JSON.parse(savedUser));
+        setUser(parsedUser);
+        // Re-sync assignedCompany from backend on every startup
+        fetch(`${getApiBase()}/auth/me`, {
+          headers: { Authorization: `Bearer ${savedToken}` },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fresh) => {
+            if (fresh) {
+              const updated = { ...parsedUser, ...fresh };
+              setUser(updated);
+              localStorage.setItem('rs_user', JSON.stringify(updated));
+              // Enforce firm lock
+              if (fresh.assignedCompany && fresh.assignedCompany !== 'ALL') {
+                localStorage.setItem('rs_selected_company', fresh.assignedCompany);
+              }
+            }
+          })
+          .catch(() => {});
       } catch (e) {
         localStorage.removeItem('rs_token');
         localStorage.removeItem('rs_user');

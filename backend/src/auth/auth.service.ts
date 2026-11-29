@@ -75,6 +75,24 @@ export class AuthService {
     };
   }
 
+  async getMe(userId: string) {
+    const res = await this.db.query(
+      'SELECT id, username, full_name, role, assigned_company, access_start, access_end FROM users WHERE id = ?',
+      [userId],
+    );
+    const u: any = res.rows[0];
+    if (!u) throw new UnauthorizedException('User not found');
+    return {
+      id: u.id,
+      username: u.username,
+      fullName: u.full_name,
+      role: u.role,
+      assignedCompany: u.assigned_company || 'ALL',
+      accessStart: u.access_start || '09:00',
+      accessEnd: u.access_end || '19:00',
+    };
+  }
+
   async listUsers() {
     const res = await this.db.query(
       'SELECT id, username, full_name, role, is_active, access_start, access_end, temp_unlocked_until, assigned_company FROM users ORDER BY username ASC',

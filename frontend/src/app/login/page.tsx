@@ -36,6 +36,10 @@ export default function LoginPage() {
       }
 
       if (data.token && data.user) {
+        // If manager is locked to a firm, enforce it immediately in localStorage
+        if (data.user.assignedCompany && data.user.assignedCompany !== 'ALL') {
+          localStorage.setItem('rs_selected_company', data.user.assignedCompany);
+        }
         login(data.token, data.user);
         router.push('/dashboard');
       } else {

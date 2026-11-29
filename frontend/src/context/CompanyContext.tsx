@@ -62,6 +62,15 @@ const CompanyContext = createContext<CompanyContextType>({
 export function CompanyProvider({ children }: { children: React.ReactNode }) {
   const [activeCode, setActiveCode] = useState<CompanyCode>(() => {
     if (typeof window !== 'undefined') {
+      // If the logged-in manager is locked to a specific firm, enforce it
+      try {
+        const raw = localStorage.getItem('rs_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (u?.assignedCompany && u.assignedCompany !== 'ALL' && COMPANIES[u.assignedCompany as CompanyCode]) {
+          localStorage.setItem('rs_selected_company', u.assignedCompany);
+          return u.assignedCompany as CompanyCode;
+        }
+      } catch {}
       const stored = localStorage.getItem('rs_selected_company') as CompanyCode;
       if (stored && COMPANIES[stored]) return stored;
     }
@@ -69,6 +78,12 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
   });
 
   const handleSetCompany = (code: CompanyCode, reload = true) => {
+    // Block firm switch if manager is restricted
+    try {
+      const raw = localStorage.getItem('rs_user');
+      const u = raw ? JSON.parse(raw) : null;
+      if (u?.assignedCompany && u.assignedCompany !== 'ALL') return;
+    } catch {}
     setActiveCode(code);
     if (typeof window !== 'undefined') {
       localStorage.setItem('rs_selected_company', code);
