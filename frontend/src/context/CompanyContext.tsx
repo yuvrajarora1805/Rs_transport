@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 export type CompanyCode = 'RS_TRANSPORT' | 'RANBIR_LOGISTICS';
 
@@ -60,6 +61,7 @@ const CompanyContext = createContext<CompanyContextType>({
 });
 
 export function CompanyProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [activeCode, setActiveCode] = useState<CompanyCode>(() => {
     if (typeof window !== 'undefined') {
       // If the logged-in manager is locked to a specific firm, enforce it
@@ -76,6 +78,14 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
     }
     return 'RS_TRANSPORT';
   });
+
+  useEffect(() => {
+    const assigned = (user as any)?.assignedCompany;
+    if (assigned && assigned !== 'ALL' && COMPANIES[assigned as CompanyCode]) {
+      setActiveCode(assigned as CompanyCode);
+      localStorage.setItem('rs_selected_company', assigned);
+    }
+  }, [user]);
 
   const handleSetCompany = (code: CompanyCode, reload = true) => {
     // Block firm switch if manager is restricted
