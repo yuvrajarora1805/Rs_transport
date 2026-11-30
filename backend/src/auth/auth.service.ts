@@ -185,16 +185,15 @@ export class AuthService {
     const reqRes = await this.db.query('SELECT user_id FROM access_requests WHERE id = ?', [requestId]);
     const userId = (reqRes.rows[0] as any)?.user_id;
     if (userId) {
-      await this.db.query(
-        `UPDATE users
-         SET temp_unlocked_until = CASE
-           WHEN STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s') <= NOW()
-             THEN DATE_ADD(STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s'), INTERVAL 1 DAY)
-           ELSE STR_TO_DATE(CONCAT(CURDATE(), ' ', COALESCE(access_end, '19:00'), ':00'), '%Y-%m-%d %H:%i:%s')
-         END
-         WHERE id = ?`,
-        [userId],
-      );
+      const uRes = await this.db.query('SELECT access_end FROM users WHERE id = ?', [userId]);
+      const accessEnd = ((uRes.rows[0] as any)?.access_end || '19:00').slice(0, 5);
+      const now = new Date();
+      const istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      let target = new Date(`${istDate}T${accessEnd}:00+05:30`);
+      if (target <= now) {
+        target = new Date(target.getTime() + 24 * 60 * 60 * 1000);
+      }
+      await this.db.query('UPDATE users SET temp_unlocked_until = ? WHERE id = ?', [target, userId]);
     }
     await this.db.query("UPDATE access_requests SET status = 'APPROVED' WHERE id = ?", [requestId]);
     return { success: true };
