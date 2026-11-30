@@ -187,7 +187,7 @@ export default function ApprovalsPage() {
                     }}
                     className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg"
                   >
-                    Approve & Unlock
+                    Approve & Unlock (until {reqItem.access_end || '19:00'})
                   </button>
                 </div>
               ))}

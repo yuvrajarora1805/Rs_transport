@@ -182,7 +182,11 @@ export class AuthService {
 
   async getAccessRequests() {
     const res = await this.db.query(
-      "SELECT * FROM access_requests WHERE status = 'PENDING' ORDER BY created_at DESC",
+      `SELECT ar.*, COALESCE(u.access_start, '09:00') AS access_start, COALESCE(u.access_end, '19:00') AS access_end
+       FROM access_requests ar
+       LEFT JOIN users u ON ar.user_id = u.id
+       WHERE ar.status = 'PENDING'
+       ORDER BY ar.created_at DESC`,
     );
     return res.rows;
   }
