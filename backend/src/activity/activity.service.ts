@@ -99,7 +99,7 @@ export class ActivityService {
   }
 
   async getAlerts() {
-    const [fuelWithoutDispatch, dispatchesWithoutFuel, pendingPumps, partyMismatch] = await Promise.all([
+    const [fuelWithoutDispatch, dispatchesWithoutFuel, pendingPumps, partyMismatch, balesMismatch] = await Promise.all([
       this.db.query(`
         SELECT f.id, f.date, f.amount, f.litres, t.truck_no
         FROM fuel_transactions f
@@ -140,6 +140,14 @@ export class ActivityService {
         WHERE LOWER(TRIM(s.name)) != LOWER(TRIM(p.name))
         ORDER BY t.created_at DESC LIMIT 50
       `),
+      this.db.query(`
+        SELECT t.id, t.trip_no, trk.truck_no, d.bales AS loaded_bales, t.unloaded_bales
+        FROM trips t
+        JOIN dispatches d ON t.dispatch_id = d.id
+        JOIN trucks trk ON t.truck_id = trk.id
+        WHERE t.unloaded_bales IS NOT NULL AND d.bales IS NOT NULL AND d.bales != t.unloaded_bales
+        ORDER BY t.created_at DESC LIMIT 50
+      `),
     ]);
 
     return {
@@ -147,6 +155,7 @@ export class ActivityService {
       dispatchesWithoutFuel: dispatchesWithoutFuel.rows,
       pendingPumpSettlements: pendingPumps.rows,
       partyMismatch: partyMismatch.rows,
+      balesMismatch: balesMismatch.rows,
     };
   }
 

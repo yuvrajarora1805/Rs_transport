@@ -302,5 +302,43 @@ export class MailService implements OnModuleInit {
       this.logger.warn(`Party mismatch alert failed: ${err.message}`);
     }
   }
+
+  async sendBalesMismatchAlert(data: { tripNo: string; truckNo: string; loadedBales: number; unloadedBales: number }) {
+    try {
+      const to = await this.getRecipients();
+      const html = `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;background:#fef3c7;padding:24px;">
+          <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:2px solid #f59e0b;">
+            <div style="background:#b45309;color:#ffffff;padding:18px 24px;">
+              <h2 style="margin:0;font-size:18px;">⚠️ Bales Mismatch Alert — Trip #${data.tripNo}</h2>
+              <p style="margin:4px 0 0;font-size:12px;color:#fde68a;">Loaded bales ≠ Unloaded bales</p>
+            </div>
+            <div style="padding:20px 24px;">
+              <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                <tr><td style="padding:8px;border-bottom:1px solid #fef3c7;color:#64748b;">Trip No</td><td style="padding:8px;border-bottom:1px solid #fef3c7;font-weight:bold;color:#b45309;">#${data.tripNo}</td></tr>
+                <tr><td style="padding:8px;border-bottom:1px solid #fef3c7;color:#64748b;">Truck</td><td style="padding:8px;border-bottom:1px solid #fef3c7;font-weight:bold;">${data.truckNo}</td></tr>
+                <tr><td style="padding:8px;border-bottom:1px solid #fef3c7;color:#64748b;">Loaded Bales (Dispatch)</td><td style="padding:8px;border-bottom:1px solid #fef3c7;font-weight:bold;">${data.loadedBales}</td></tr>
+                <tr><td style="padding:8px;color:#64748b;">Unloaded Bales (Trip)</td><td style="padding:8px;font-weight:bold;color:#b45309;">${data.unloadedBales}</td></tr>
+              </table>
+            </div>
+            <div style="background:#fef3c7;padding:12px 24px;font-size:11px;color:#92400e;text-align:center;">
+              RS Transport ERP • Instant Bales Mismatch Alert
+            </div>
+          </div>
+        </div>
+      `;
+      await this.createTransport().sendMail({
+        from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
+        to,
+        subject: `⚠️ Bales Mismatch: Trip #${data.tripNo} (${data.truckNo}) — Loaded ${data.loadedBales} ≠ Unloaded ${data.unloadedBales}`,
+        html,
+      });
+      await this.whatsappService.sendText(
+        `⚠️ *Bales Mismatch Alert*\\nTrip: *#${data.tripNo}*\\nTruck: ${data.truckNo}\\nLoaded: ${data.loadedBales}\\nUnloaded: *${data.unloadedBales}*\\nPlease verify.`,
+      );
+    } catch (err: any) {
+      this.logger.warn(`Bales mismatch alert failed: ${err.message}`);
+    }
+  }
 }
 

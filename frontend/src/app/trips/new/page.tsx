@@ -7,7 +7,7 @@ import { apiFetch } from '../../../lib/api';
 import { Truck, Destination, Party, Transporter } from '../../../types';
 import { TruckSelect } from '../../../components/ui/TruckSelect';
 import { useCompany } from '../../../context/CompanyContext';
-import { Send, AlertCircle, Plus } from 'lucide-react';
+import { Send, AlertCircle, Plus, AlertTriangle } from 'lucide-react';
 import { TripCommonHeader } from '../../../components/trips/TripCommonHeader';
 import { TripWeighbridgeSection } from '../../../components/trips/TripWeighbridgeSection';
 import { TripFreightSidebar } from '../../../components/trips/TripFreightSidebar';
@@ -45,8 +45,10 @@ function TripForm() {
   } = useTripModals(commonForm.destinationId, setParties, setTransporters, setCommonForm);
 
   const [singleTruck, setSingleTruck] = useState({
-    truckId: searchParams.get('truckId') || '', grossWeight: '', tareWeight: '', netWeight: '', ratePerUnit: '', slipImage: '',
+    truckId: searchParams.get('truckId') || '', grossWeight: '', tareWeight: '', netWeight: '', ratePerUnit: '', slipImage: '', unloadedBales: '',
   });
+
+  const [loadedBales, setLoadedBales] = useState<number | null>(null);
 
   const [multiRows, setMultiRows] = useState<TripMultiTruckRow[]>([
     { id: 't-1', truckId: '', transporterId: '', tareWeight: '', grossWeight: '', netWeight: '', ratePerUnit: '', slipImage: '' },
@@ -76,6 +78,15 @@ function TripForm() {
       }
       const initialTruck = searchParams.get('truckId');
       if (initialTruck) fetchTare(initialTruck);
+      const dispId = searchParams.get('dispatchId');
+      if (dispId) {
+        apiFetch<any>(`/dispatches/${dispId}`).then((disp) => {
+          if (disp?.bales != null) {
+            setLoadedBales(Number(disp.bales));
+            setSingleTruck((s) => ({ ...s, unloadedBales: String(disp.bales) }));
+          }
+        }).catch(() => {});
+      }
     }).catch((err) => setError(err.message));
   }, []);
 
@@ -181,6 +192,28 @@ function TripForm() {
                     onSelectTareHistory={(tare) => setSingleTruck((s) => ({ ...s, tareWeight: Number(tare).toFixed(3), ...(Number(s.grossWeight) >= Number(tare) ? { netWeight: (Number(s.grossWeight) - Number(tare)).toFixed(3) } : {}) }))}
                     onImageUpload={handleSingleImage} onRemoveImage={() => setSingleTruck((s) => ({ ...s, slipImage: '' }))}
                   />
+                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-sm font-bold text-slate-800">Unloaded Bales (गांठ)</label>
+                      {loadedBales !== null && (
+                        <span className="text-xs font-semibold text-slate-500">Loaded in Dispatch: <b className="text-slate-800">{loadedBales}</b></span>
+                      )}
+                    </div>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Enter unloaded bales count..."
+                      value={singleTruck.unloadedBales}
+                      onChange={(e) => setSingleTruck((s) => ({ ...s, unloadedBales: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+                    />
+                    {loadedBales !== null && singleTruck.unloadedBales !== '' && Number(singleTruck.unloadedBales) !== loadedBales && (
+                      <div className="p-3 bg-amber-50 border border-amber-300 rounded-lg flex items-center gap-2 text-amber-800 text-xs font-semibold">
+                        <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+                        <span>Bales Mismatch! Loaded: {loadedBales} ≠ Unloaded: {singleTruck.unloadedBales}. An alert will be sent to Admin.</span>
+                      </div>
+                    )}
+                  </div>
                 </>
               ) : (
                 <div className="space-y-4 pt-4 border-t border-slate-200">

@@ -32,8 +32,8 @@ export class TripsService {
     const companyCode = dto.companyCode || 'RS_TRANSPORT';
     const insertTripSql = `INSERT INTO trips (
         id, trip_no, dispatch_id, truck_id, destination_id, party_id,
-        transporter_id, unloading_date, gross_weight, tare_weight, net_weight, rate_per_unit, gross_freight, company_code, slip_image
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+        transporter_id, unloading_date, gross_weight, tare_weight, net_weight, rate_per_unit, gross_freight, company_code, slip_image, unloaded_bales
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     const insertTripParams = [
       id,
       dto.tripNo,
@@ -50,6 +50,7 @@ export class TripsService {
       gross.toNumber(),
       companyCode,
       dto.slipImage || null,
+      dto.unloadedBales ?? null,
     ];
 
     try {
@@ -170,7 +171,7 @@ export class TripsService {
     });
     if (dto.dispatchId && dto.partyId) {
       const dispatchRes = await this.db.query(
-        'SELECT s.name AS booking_source FROM dispatches d JOIN sources s ON d.source_id = s.id WHERE d.id = ?',
+        'SELECT s.name AS booking_source, d.bales FROM dispatches d JOIN sources s ON d.source_id = s.id WHERE d.id = ?',
         [dto.dispatchId],
       );
       const partyRes = await this.db.query('SELECT name AS unloading_party FROM parties WHERE id = ?', [dto.partyId]);
@@ -183,6 +184,15 @@ export class TripsService {
           unloadingParty,
         });
       }
+      // Bales mismatch check
+      const loadedBales = Number(dispatchRes.rows[0]?.bales || 0);
+      if (dto.unloadedBales != null && loadedBales > 0 && loadedBales !== dto.unloadedBales) {
+        const truckRes = await this.db.query('SELECT truck_no FROM trucks WHERE id = ?', [dto.truckId]);
+        const truckNo = truckRes.rows[0]?.truck_no || '';
+        this.mailService.sendBalesMismatchAlert({
+          tripNo: dto.tripNo, truckNo, loadedBales, unloadedBales: dto.unloadedBales,
+        });
+      }
     }
 
     return this.findOne(id);
@@ -193,6 +203,7 @@ export class TripsService {
     let sql = `
       SELECT t.*, trk.truck_no, trk.owner_name, d.name as destination_name,
              p.name as party_name, src.name as source_name, transp.name as transporter_name,
+             disp.bales as loaded_bales,
              s.id as settlement_id, s.status as settlement_status, s.net_payable, s.outstanding,
              GREATEST(
                COALESCE((SELECT SUM(f.amount) FROM fuel_transactions f WHERE f.trip_id = t.id), 0),

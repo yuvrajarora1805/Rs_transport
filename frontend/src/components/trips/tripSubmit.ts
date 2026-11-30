@@ -17,6 +17,7 @@ interface SingleTruckPayload {
   netWeight: string;
   ratePerUnit: string;
   slipImage?: string;
+  unloadedBales?: string;
 }
 
 export async function submitTrip({
@@ -70,6 +71,7 @@ export async function submitTrip({
         netWeight: Number(singleTruck.netWeight),
         ratePerUnit: Number(singleTruck.ratePerUnit),
         slipImage: singleTruck.slipImage || undefined,
+        unloadedBales: singleTruck.unloadedBales ? Number(singleTruck.unloadedBales) : undefined,
         companyCode,
       }),
     });

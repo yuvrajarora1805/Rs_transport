@@ -79,7 +79,24 @@ export default function TripsPage() {
         );
       },
     },
-    { key: 'netWeight', header: 'Weight (MT)', render: (row) => `${Number(row.netWeight || (row as any).net_weight).toFixed(2)} MT` },
+    {
+      key: 'netWeight', header: 'Weight / Bales',
+      render: (row) => {
+        const loaded = (row as any).loaded_bales;
+        const unloaded = (row as any).unloaded_bales;
+        const balesMismatch = loaded != null && unloaded != null && Number(loaded) !== Number(unloaded);
+        return (
+          <div>
+            <span>{Number(row.netWeight || (row as any).net_weight).toFixed(2)} MT</span>
+            {unloaded != null && (
+              <p className={`text-[10px] font-bold ${balesMismatch ? 'text-amber-700' : 'text-slate-500'}`}>
+                {balesMismatch ? `⚠️ Bales: ${unloaded} (Loaded: ${loaded})` : `Bales: ${unloaded}`}
+              </p>
+            )}
+          </div>
+        );
+      },
+    },
     { key: 'ratePerUnit', header: 'Rate (₹/MT)', render: (row) => `₹${Number(row.ratePerUnit || (row as any).rate_per_unit).toFixed(2)}` },
     { key: 'grossFreight', header: 'Gross Freight', render: (row) => <span className="font-semibold text-slate-900">{formatCurrency(Number(row.grossFreight || (row as any).gross_freight))}</span> },
     {

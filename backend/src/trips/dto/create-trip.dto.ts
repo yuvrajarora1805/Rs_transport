@@ -68,5 +68,9 @@ export class CreateTripDto {
   @IsNumber()
   @IsOptional()
   fuelAmount?: number;
+
+  @IsNumber()
+  @IsOptional()
+  unloadedBales?: number;
 }
 

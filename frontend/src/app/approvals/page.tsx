@@ -32,7 +32,7 @@ export default function ApprovalsPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'approvals' | 'activity' | 'users' | 'alerts'>('approvals');
-  const [alerts, setAlerts] = useState<any>({ fuelWithoutDispatch: [], dispatchesWithoutFuel: [], pendingPumpSettlements: [] });
+  const [alerts, setAlerts] = useState<any>({ fuelWithoutDispatch: [], dispatchesWithoutFuel: [], pendingPumpSettlements: [], partyMismatch: [], balesMismatch: [] });
   const [eod, setEod] = useState<any>(null);
   const [mailStatus, setMailStatus] = useState('');
   const [newUser, setNewUser] = useState({ username: '', password: '', fullName: '', role: 'MANAGER', assignedCompany: 'ALL' });
@@ -471,6 +471,14 @@ export default function ApprovalsPage() {
                     Resolve
                   </button>
                 </div>
+              ))}
+            </div>
+            <div className="bg-amber-50 rounded-xl border border-amber-300 p-4">
+              <h3 className="font-bold text-amber-900 text-sm mb-2">Bales Mismatch ({alerts.balesMismatch?.length || 0})</h3>
+              {(alerts.balesMismatch || []).slice(0, 8).map((b: any) => (
+                <p key={b.id} className="text-xs text-amber-800 py-1 border-b border-amber-200">
+                  <b>{b.trip_no}</b> ({b.truck_no}): Loaded {b.loaded_bales} ≠ Unloaded {b.unloaded_bales}
+                </p>
               ))}
             </div>
           </div>
