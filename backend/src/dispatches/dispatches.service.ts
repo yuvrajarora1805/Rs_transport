@@ -138,7 +138,7 @@ export class DispatchesService {
       JOIN trucks t ON d.truck_id = t.id
       JOIN sources s ON d.source_id = s.id
       LEFT JOIN trips trp ON trp.dispatch_id = d.id
-      WHERE d.is_cancelled = false AND COALESCE(d.approval_status, 'APPROVED') = 'APPROVED'
+      WHERE d.is_cancelled = false AND COALESCE(d.approval_status, 'APPROVED') != 'REJECTED'
     `;
     const params: any[] = [];
 

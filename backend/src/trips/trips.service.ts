@@ -207,7 +207,7 @@ export class TripsService {
       LEFT JOIN sources src ON disp.source_id = src.id
       LEFT JOIN transporters transp ON transp.id = (SELECT tr.id FROM transporters tr WHERE tr.id = t.transporter_id OR REPLACE(REPLACE(UPPER(tr.name), '.', ''), ' ', '_') = t.company_code LIMIT 1)
       LEFT JOIN settlements s ON t.id = s.trip_id
-      WHERE COALESCE(t.approval_status, 'APPROVED') = 'APPROVED'
+      WHERE COALESCE(t.approval_status, 'APPROVED') != 'REJECTED'
     `;
     const params: any[] = [];
 
