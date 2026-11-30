@@ -334,7 +334,7 @@ export class MailService implements OnModuleInit {
         html,
       });
       await this.whatsappService.sendText(
-        `⚠️ *Bales Mismatch Alert*\\nTrip: *#${data.tripNo}*\\nTruck: ${data.truckNo}\\nLoaded: ${data.loadedBales}\\nUnloaded: *${data.unloadedBales}*\\nPlease verify.`,
+        `⚠️ *Bales Mismatch Alert*\nTrip: *#${data.tripNo}*\nTruck: ${data.truckNo}\nLoaded: ${data.loadedBales}\nUnloaded: *${data.unloadedBales}*\nPlease verify.`,
       );
     } catch (err: any) {
       this.logger.warn(`Bales mismatch alert failed: ${err.message}`);
