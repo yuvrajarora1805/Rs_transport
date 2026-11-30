@@ -17,11 +17,11 @@ export class MailService implements OnModuleInit {
 
   onModuleInit() {
     this.logger.log('MailService initialized (SMTP: mail.omvky.com:587, EOD scheduled at 19:00)');
-    // Check every minute if it's 19:00 (7:00 PM) to send daily EOD summary
+    // Check every minute if it's 19:00 IST (7:00 PM) to send daily EOD summary
     setInterval(() => {
-      const now = new Date();
-      const today = now.toISOString().split('T')[0];
-      if (now.getHours() === 19 && now.getMinutes() === 0 && this.lastSentDate !== today) {
+      const nowIst = new Date(Date.now() + 330 * 60 * 1000);
+      const today = nowIst.toISOString().split('T')[0];
+      if (nowIst.getUTCHours() === 19 && nowIst.getUTCMinutes() === 0 && this.lastSentDate !== today) {
         this.lastSentDate = today;
         this.sendEodEmail().catch((err) =>
           this.logger.warn(`Scheduled 7PM EOD email failed: ${err.message}`),
