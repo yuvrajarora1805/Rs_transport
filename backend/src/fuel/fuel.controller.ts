@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Param, Body, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, Query, UseGuards, Req } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FuelService } from './fuel.service';
 import { CreateFuelDto } from './dto/create-fuel.dto';
@@ -15,10 +15,11 @@ export class FuelController {
 
   @Get()
   findAll(
+    @Req() req: any,
     @Query('truckId') truckId?: string,
     @Query('pumpId') pumpId?: string,
   ) {
-    return this.fuelService.findAll(truckId, pumpId);
+    return this.fuelService.findAll(truckId, pumpId, req.user);
   }
 
   @Delete(':id')

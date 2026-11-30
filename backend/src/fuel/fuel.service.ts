@@ -121,7 +121,7 @@ export class FuelService {
     });
   }
 
-  async findAll(truckId?: string, pumpId?: string) {
+  async findAll(truckId?: string, pumpId?: string, user?: any) {
     let sql = `
       SELECT f.*, t.truck_no, p.name as pump_name, tr.trip_no,
              (f.trip_id IS NOT NULL OR EXISTS (
@@ -144,6 +144,9 @@ export class FuelService {
     if (pumpId) {
       params.push(pumpId);
       sql += ` AND f.pump_id = ?`;
+    }
+    if (user?.role === 'MANAGER') {
+      sql += ` AND DATE(f.date) >= DATE_SUB(CURDATE(), INTERVAL 1 DAY)`;
     }
 
     sql += ` ORDER BY f.date DESC`;
