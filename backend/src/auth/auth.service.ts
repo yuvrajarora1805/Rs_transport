@@ -181,12 +181,12 @@ export class AuthService {
     return res.rows;
   }
 
-  async unlockManager(requestId: string) {
+  async unlockManager(requestId: string, unlockUntilTime?: string) {
     const reqRes = await this.db.query('SELECT user_id FROM access_requests WHERE id = ?', [requestId]);
     const userId = (reqRes.rows[0] as any)?.user_id;
     if (userId) {
       const uRes = await this.db.query('SELECT access_end FROM users WHERE id = ?', [userId]);
-      const accessEnd = ((uRes.rows[0] as any)?.access_end || '19:00').slice(0, 5);
+      const accessEnd = (unlockUntilTime || (uRes.rows[0] as any)?.access_end || '19:00').slice(0, 5);
       const now = new Date();
       const istDate = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       let target = new Date(`${istDate}T${accessEnd}:00+05:30`);

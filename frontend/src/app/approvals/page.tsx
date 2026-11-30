@@ -179,16 +179,28 @@ export default function ApprovalsPage() {
                     <p className="font-semibold text-slate-900">@{reqItem.username} • Dashboard Unlock Request</p>
                     <p className="text-xs text-slate-600">{reqItem.reason} • {new Date(reqItem.created_at).toLocaleString()}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await apiFetch(`/auth/access-requests/${reqItem.id}/unlock`, { method: 'POST' });
-                      fetchData();
-                    }}
-                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg"
-                  >
-                    Approve & Unlock (until {reqItem.access_end || '19:00'})
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      defaultValue={(reqItem.access_end || '19:00').slice(0, 5)}
+                      id={`unlock-time-${reqItem.id}`}
+                      className="px-2 py-1 border border-amber-300 rounded-lg text-xs bg-white text-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const input = document.getElementById(`unlock-time-${reqItem.id}`) as HTMLInputElement | null;
+                        await apiFetch(`/auth/access-requests/${reqItem.id}/unlock`, {
+                          method: 'POST',
+                          body: JSON.stringify({ unlockUntilTime: input?.value || reqItem.access_end || '19:00' }),
+                        });
+                        fetchData();
+                      }}
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg"
+                    >
+                      Approve & Unlock
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

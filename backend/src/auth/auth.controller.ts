@@ -85,8 +85,8 @@ export class AuthController {
   @Post('access-requests/:id/unlock')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
-  unlockManager(@Param('id') id: string) {
-    return this.authService.unlockManager(id);
+  unlockManager(@Param('id') id: string, @Body('unlockUntilTime') unlockUntilTime?: string) {
+    return this.authService.unlockManager(id, unlockUntilTime);
   }
 
   @Post('users/:id/lock')
