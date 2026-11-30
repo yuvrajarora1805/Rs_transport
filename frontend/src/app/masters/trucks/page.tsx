@@ -156,7 +156,7 @@ export default function TrucksPage() {
         <DataTable
           columns={columns}
           data={trucks}
-          searchKey="truck_no"
+          searchKey={"truck_no" as any}
           searchPlaceholder="Search registration or owner..."
           emptyMessage="No trucks registered yet"
         />
