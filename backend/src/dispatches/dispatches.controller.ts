@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Param, Body, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Param, Body, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -36,6 +36,26 @@ export class DispatchesController {
   @Post('products')
   addCustomProduct(@Body('name') name: string) {
     return this.dispatchesService.addCustomProduct(name);
+  }
+
+  @Get('loading-places')
+  getLoadingPlaces() {
+    return this.dispatchesService.getLoadingPlaces();
+  }
+
+  @Post('loading-places')
+  addLoadingPlace(@Body('name') name: string) {
+    return this.dispatchesService.addLoadingPlace(name);
+  }
+
+  @Patch('loading-places/:id')
+  updateLoadingPlace(@Param('id') id: string, @Body('name') name: string) {
+    return this.dispatchesService.updateLoadingPlace(id, name);
+  }
+
+  @Delete('loading-places/:id')
+  removeLoadingPlace(@Param('id') id: string) {
+    return this.dispatchesService.removeLoadingPlace(id);
   }
 
   @Delete(':id')

@@ -197,6 +197,45 @@ export class DispatchesService {
     return { success: true, name: trimmed };
   }
 
+  async getLoadingPlaces() {
+    await this.db.query(`
+      CREATE TABLE IF NOT EXISTS loading_places (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(150) NOT NULL UNIQUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    const res = await this.db.query('SELECT id, name FROM loading_places ORDER BY name ASC');
+    return res.rows;
+  }
+
+  async addLoadingPlace(name: string) {
+    const trimmed = (name || '').trim();
+    if (!trimmed) return { success: false };
+    await this.db.query(`
+      CREATE TABLE IF NOT EXISTS loading_places (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(150) NOT NULL UNIQUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    const id = uuidv4();
+    await this.db.query('INSERT IGNORE INTO loading_places (id, name) VALUES (?, ?)', [id, trimmed]);
+    return { success: true, id, name: trimmed };
+  }
+
+  async updateLoadingPlace(id: string, name: string) {
+    const trimmed = (name || '').trim();
+    if (!trimmed) return { success: false };
+    await this.db.query('UPDATE loading_places SET name = ? WHERE id = ?', [trimmed, id]);
+    return { success: true, id, name: trimmed };
+  }
+
+  async removeLoadingPlace(id: string) {
+    await this.db.query('DELETE FROM loading_places WHERE id = ?', [id]);
+    return { success: true, id };
+  }
+
   async remove(id: string) {
     const dispatch = await this.db.query('SELECT * FROM dispatches WHERE id = ?', [id]);
     if (dispatch.rows.length === 0) {

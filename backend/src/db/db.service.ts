@@ -111,6 +111,11 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       'ALTER TABLE sources ADD COLUMN rejection_reason VARCHAR(255) NULL',
       'ALTER TABLE trips ADD COLUMN unloaded_bales INT NULL',
       'ALTER TABLE dispatches ADD COLUMN loading_place VARCHAR(150) NULL',
+      `CREATE TABLE IF NOT EXISTS loading_places (
+        id VARCHAR(36) PRIMARY KEY,
+        name VARCHAR(150) NOT NULL UNIQUE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`,
       `CREATE TABLE IF NOT EXISTS manager_activity_logs (
         id VARCHAR(36) PRIMARY KEY,
         user_id VARCHAR(36) NOT NULL,

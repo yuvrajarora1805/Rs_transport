@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Source, Destination } from '../../types';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
@@ -43,6 +43,18 @@ export function DispatchHeaderFields({
   onOpenAddSource,
   onOpenAddDest,
 }: DispatchHeaderFieldsProps) {
+  const [loadingPlaces, setLoadingPlaces] = useState<{ id: string; name: string }[]>([]);
+
+  const fetchLoadingPlaces = () => {
+    apiFetch<{ id: string; name: string }[]>('/dispatches/loading-places')
+      .then((res) => setLoadingPlaces(Array.isArray(res) ? res : []))
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    fetchLoadingPlaces();
+  }, []);
+
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -73,6 +85,63 @@ export function DispatchHeaderFields({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-bold text-slate-800">Loading Place</label>
+            <div className="flex items-center gap-2">
+              {loadingPlace && (
+                <>
+                  <button
+                    type="button"
+                    title="Edit selected loading place"
+                    onClick={async () => {
+                      const curr = loadingPlaces.find((l) => l.name === loadingPlace);
+                      if (!curr) return;
+                      const next = window.prompt('Edit Loading Place name:', curr.name);
+                      if (next && next.trim() && next.trim() !== curr.name) {
+                        await apiFetch(`/dispatches/loading-places/${curr.id}`, {
+                          method: 'PATCH',
+                          body: JSON.stringify({ name: next.trim() }),
+                        });
+                        onLoadingPlaceChange(next.trim());
+                        fetchLoadingPlaces();
+                      }
+                    }}
+                    className="p-1 text-slate-500 hover:text-blue-600 rounded"
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete selected loading place"
+                    onClick={async () => {
+                      const curr = loadingPlaces.find((l) => l.name === loadingPlace);
+                      if (!curr || !window.confirm(`Delete loading place "${curr.name}"?`)) return;
+                      await apiFetch(`/dispatches/loading-places/${curr.id}`, { method: 'DELETE' });
+                      onLoadingPlaceChange('');
+                      fetchLoadingPlaces();
+                    }}
+                    className="p-1 text-rose-500 hover:text-rose-700 rounded"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={async () => {
+                  const name = window.prompt('Enter new Loading Place name:');
+                  if (name && name.trim()) {
+                    await apiFetch('/dispatches/loading-places', {
+                      method: 'POST',
+                      body: JSON.stringify({ name: name.trim() }),
+                    });
+                    onLoadingPlaceChange(name.trim());
+                    fetchLoadingPlaces();
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
+              >
+                <Plus size={14} /> Add
+              </button>
+            </div>
           </div>
           <select
             value={loadingPlace}
@@ -80,9 +149,9 @@ export function DispatchHeaderFields({
             className="w-full h-11 px-4 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white"
           >
             <option value="">-- Choose Loading Place --</option>
-            {destinations.map((d, idx) => (
-              <option key={d.id || idx} value={d.name}>
-                {d.name} {d.state ? `(${d.state})` : ''}
+            {loadingPlaces.map((l) => (
+              <option key={l.id} value={l.name}>
+                {l.name}
               </option>
             ))}
           </select>
