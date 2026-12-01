@@ -13,6 +13,7 @@ interface DataTableProps<T> {
   columns: Column<T>[];
   data: T[];
   searchKey?: keyof T;
+  searchKeys?: (keyof T | string)[];
   searchPlaceholder?: string;
   emptyMessage?: string;
   dateKey?: keyof T;
@@ -27,6 +28,7 @@ export function DataTable<T extends Record<string, any>>({
   columns,
   data,
   searchKey,
+  searchKeys,
   searchPlaceholder = 'Search records...',
   emptyMessage = 'No records found',
   dateKey,
@@ -58,10 +60,16 @@ export function DataTable<T extends Record<string, any>>({
   const filteredData = React.useMemo(() => {
     return data.filter((item) => {
       // 1. Text search filter
-      if (search && searchKey) {
-        const val = item[searchKey];
-        if (!String(val).toLowerCase().includes(search.toLowerCase())) {
-          return false;
+      if (search) {
+        const q = search.toLowerCase();
+        if (searchKeys && searchKeys.length > 0) {
+          const matched = searchKeys.some((k) => String(item[k] ?? '').toLowerCase().includes(q));
+          if (!matched) return false;
+        } else if (searchKey) {
+          const val = item[searchKey];
+          if (!String(val ?? '').toLowerCase().includes(q)) {
+            return false;
+          }
         }
       }
 
@@ -77,7 +85,7 @@ export function DataTable<T extends Record<string, any>>({
       }
       return true;
     });
-  }, [data, search, searchKey, startDate, endDate, effectiveDateKey]);
+  }, [data, search, searchKey, searchKeys, startDate, endDate, effectiveDateKey]);
 
   const totalPages = Math.ceil(filteredData.length / pageSize) || 1;
   const paginatedData = disablePagination ? filteredData : filteredData.slice((page - 1) * pageSize, page * pageSize);
@@ -97,10 +105,10 @@ export function DataTable<T extends Record<string, any>>({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs w-full">
-      {(searchKey || (enableDateFilter && effectiveDateKey)) && (
+      {(searchKey || (searchKeys && searchKeys.length > 0) || (enableDateFilter && effectiveDateKey)) && (
         <div className="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3 flex-1">
-            {searchKey && (
+            {(searchKey || (searchKeys && searchKeys.length > 0)) && (
               <input
                 type="text"
                 placeholder={searchPlaceholder}
