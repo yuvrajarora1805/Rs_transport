@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { SourcesService } from './sources.service';
 import { CreateSourceDto } from './dto/create-source.dto';
@@ -26,6 +26,16 @@ export class SourcesController {
     @Query('toDate') toDate?: string,
   ) {
     return this.sourcesService.findOne(id, companyCode, fromDate, toDate);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: { name: string }) {
+    return this.sourcesService.update(id, body.name);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.sourcesService.remove(id);
   }
 }
 

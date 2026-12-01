@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { Source, Destination } from '../../types';
-import { Plus } from 'lucide-react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { apiFetch } from '../../lib/api';
 import { CommoditySelect } from './CommoditySelect';
 
 interface DispatchHeaderFieldsProps {
@@ -68,13 +69,59 @@ export function DispatchHeaderFields({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-bold text-slate-800">Booking Source *</label>
-            <button
-              type="button"
-              onClick={onOpenAddSource}
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
-            >
-              <Plus size={14} /> Add Source
-            </button>
+            <div className="flex items-center gap-2">
+              {sourceId && (
+                <>
+                  <button
+                    type="button"
+                    title="Edit selected source"
+                    onClick={async () => {
+                      const curr = sources.find((s) => s.id === sourceId);
+                      const next = window.prompt('Edit Booking Source name:', curr?.name || '');
+                      if (next && next.trim() && next.trim() !== curr?.name) {
+                        try {
+                          await apiFetch(`/masters/sources/${sourceId}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ name: next.trim() }),
+                          });
+                          window.location.reload();
+                        } catch (err: any) {
+                          alert(err.message || 'Failed to update source');
+                        }
+                      }
+                    }}
+                    className="p-1 text-slate-500 hover:text-blue-600 rounded"
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete selected source"
+                    onClick={async () => {
+                      const curr = sources.find((s) => s.id === sourceId);
+                      if (!window.confirm(`Delete source "${curr?.name}"?`)) return;
+                      try {
+                        await apiFetch(`/masters/sources/${sourceId}`, { method: 'DELETE' });
+                        onSourceChange('');
+                        window.location.reload();
+                      } catch (err: any) {
+                        alert(err.message || 'Failed to delete source');
+                      }
+                    }}
+                    className="p-1 text-rose-500 hover:text-rose-700 rounded"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onOpenAddSource}
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
+              >
+                <Plus size={14} /> Add Source
+              </button>
+            </div>
           </div>
           <select
             required
@@ -93,13 +140,61 @@ export function DispatchHeaderFields({
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-bold text-slate-800">Destination Place</label>
-            <button
-              type="button"
-              onClick={onOpenAddDest}
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
-            >
-              <Plus size={14} /> Add Destination
-            </button>
+            <div className="flex items-center gap-2">
+              {destination && (
+                <>
+                  <button
+                    type="button"
+                    title="Edit selected destination"
+                    onClick={async () => {
+                      const curr = destinations.find((d) => d.name === destination);
+                      if (!curr) return;
+                      const next = window.prompt('Edit Destination name:', curr.name);
+                      if (next && next.trim() && next.trim() !== curr.name) {
+                        try {
+                          await apiFetch(`/masters/destinations/${curr.id}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ name: next.trim() }),
+                          });
+                          onDestChange(next.trim());
+                          window.location.reload();
+                        } catch (err: any) {
+                          alert(err.message || 'Failed to update destination');
+                        }
+                      }
+                    }}
+                    className="p-1 text-slate-500 hover:text-blue-600 rounded"
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete selected destination"
+                    onClick={async () => {
+                      const curr = destinations.find((d) => d.name === destination);
+                      if (!curr || !window.confirm(`Delete destination "${curr.name}"?`)) return;
+                      try {
+                        await apiFetch(`/masters/destinations/${curr.id}`, { method: 'DELETE' });
+                        onDestChange('');
+                        window.location.reload();
+                      } catch (err: any) {
+                        alert(err.message || 'Failed to delete destination');
+                      }
+                    }}
+                    className="p-1 text-rose-500 hover:text-rose-700 rounded"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={onOpenAddDest}
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
+              >
+                <Plus size={14} /> Add Destination
+              </button>
+            </div>
           </div>
           <select
             required

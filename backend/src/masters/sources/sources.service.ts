@@ -84,4 +84,20 @@ export class SourcesService {
       stationBreakdown: stationBreakdown.rows,
     };
   }
+
+  async update(id: string, name: string) {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) throw new ConflictException('Source name is required');
+    await this.db.query('UPDATE sources SET name = ? WHERE id = ?', [trimmed, id]);
+    return { success: true, id, name: trimmed };
+  }
+
+  async remove(id: string) {
+    try {
+      await this.db.query('DELETE FROM sources WHERE id = ?', [id]);
+      return { success: true, id };
+    } catch {
+      throw new ConflictException('Cannot delete source because it has linked dispatches');
+    }
+  }
 }

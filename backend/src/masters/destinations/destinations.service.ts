@@ -61,4 +61,20 @@ export class DestinationsService {
       trips: trips.rows,
     };
   }
+
+  async update(id: string, name: string) {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) throw new ConflictException('Destination name is required');
+    await this.db.query('UPDATE destinations SET name = ? WHERE id = ?', [trimmed, id]);
+    return { success: true, id, name: trimmed };
+  }
+
+  async remove(id: string) {
+    try {
+      await this.db.query('DELETE FROM destinations WHERE id = ?', [id]);
+      return { success: true, id };
+    } catch {
+      throw new ConflictException('Cannot delete destination because it has linked parties or trips');
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { DestinationsService } from './destinations.service';
 import { CreateDestinationDto } from './dto/create-destination.dto';
@@ -21,6 +21,16 @@ export class DestinationsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.destinationsService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: { name: string }) {
+    return this.destinationsService.update(id, body.name);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.destinationsService.remove(id);
   }
 }
 
