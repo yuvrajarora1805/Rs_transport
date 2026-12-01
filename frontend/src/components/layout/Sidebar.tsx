@@ -31,6 +31,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
       { name: 'Payments', href: '/payments', icon: <CreditCard size={19} /> },
       { name: 'Outstanding', href: '/outstanding', icon: <Receipt size={19} /> },
       { name: 'Pump Accounts', href: '/masters/pumps', icon: <Fuel size={19} /> },
+      { name: 'Invoice Generator', href: '/invoice', icon: <Receipt size={19} /> },
       { name: 'Reports & Analytics', href: '/reports', icon: <FileText size={19} /> },
     ],
   },
