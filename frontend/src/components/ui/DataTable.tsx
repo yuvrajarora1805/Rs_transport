@@ -65,11 +65,13 @@ export function DataTable<T extends Record<string, any>>({
         if (searchKeys && searchKeys.length > 0) {
           const matched = searchKeys.some((k) => String(item[k] ?? '').toLowerCase().includes(q));
           if (!matched) return false;
-        } else if (searchKey) {
-          const val = item[searchKey];
-          if (!String(val ?? '').toLowerCase().includes(q)) {
-            return false;
-          }
+        } else {
+          const matched = Object.entries(item).some(([k, v]) => {
+            if (k === 'slip_image' || k === 'slipImage') return false;
+            if (v === null || v === undefined || typeof v === 'object') return false;
+            return String(v).toLowerCase().includes(q);
+          });
+          if (!matched) return false;
         }
       }
 
