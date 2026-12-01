@@ -11,6 +11,7 @@ interface SingleTruckPayload {
 interface CommonPayload {
   date: string;
   srNo?: string;
+  loadingPlace?: string;
   sourceId: string;
   destination?: string;
   remarks?: string;
@@ -37,6 +38,7 @@ export async function submitDispatch({
     const payload = validRows.map((r) => ({
       date: commonForm.date,
       srNo: commonForm.srNo || undefined,
+      loadingPlace: commonForm.loadingPlace || undefined,
       sourceId: commonForm.sourceId,
       destination: commonForm.destination || undefined,
       remarks: commonForm.remarks || undefined,
@@ -55,6 +57,7 @@ export async function submitDispatch({
       body: JSON.stringify({
         date: commonForm.date,
         srNo: commonForm.srNo || undefined,
+        loadingPlace: commonForm.loadingPlace || undefined,
         sourceId: commonForm.sourceId,
         destination: commonForm.destination || undefined,
         remarks: commonForm.remarks || undefined,

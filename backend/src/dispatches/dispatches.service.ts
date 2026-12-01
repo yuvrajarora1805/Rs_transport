@@ -59,8 +59,8 @@ export class DispatchesService {
     const id = uuidv4();
     const companyCode = dto.companyCode || 'RS_TRANSPORT';
     const material = dto.material || 'Cotton Bales';
-    const insertSql = `INSERT INTO dispatches (id, sr_no, date, truck_id, source_id, bales, destination, remarks, driver_mobile, company_code, slip_image, material)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    const insertSql = `INSERT INTO dispatches (id, sr_no, date, truck_id, source_id, bales, destination, remarks, driver_mobile, company_code, slip_image, material, loading_place)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
     const insertParams = [
       id,
       dto.srNo ? dto.srNo.trim() : null,
@@ -74,6 +74,7 @@ export class DispatchesService {
       companyCode,
       dto.slipImage || null,
       material,
+      dto.loadingPlace || null,
     ];
 
     try {

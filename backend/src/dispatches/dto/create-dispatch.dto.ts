@@ -56,5 +56,9 @@ export class CreateDispatchDto {
   @IsString()
   @IsOptional()
   slipImage?: string;
+
+  @IsString()
+  @IsOptional()
+  loadingPlace?: string;
 }
 

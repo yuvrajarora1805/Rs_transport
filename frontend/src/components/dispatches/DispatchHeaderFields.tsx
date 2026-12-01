@@ -9,6 +9,7 @@ import { CommoditySelect } from './CommoditySelect';
 interface DispatchHeaderFieldsProps {
   date: string;
   srNo: string;
+  loadingPlace: string;
   sourceId: string;
   destination: string;
   material: string;
@@ -16,6 +17,7 @@ interface DispatchHeaderFieldsProps {
   destinations: Destination[];
   onDateChange: (val: string) => void;
   onSrNoChange: (val: string) => void;
+  onLoadingPlaceChange: (val: string) => void;
   onSourceChange: (val: string) => void;
   onDestChange: (val: string) => void;
   onMaterialChange: (val: string) => void;
@@ -26,6 +28,7 @@ interface DispatchHeaderFieldsProps {
 export function DispatchHeaderFields({
   date,
   srNo,
+  loadingPlace,
   sourceId,
   destination,
   material,
@@ -33,6 +36,7 @@ export function DispatchHeaderFields({
   destinations,
   onDateChange,
   onSrNoChange,
+  onLoadingPlaceChange,
   onSourceChange,
   onDestChange,
   onMaterialChange,
@@ -41,7 +45,24 @@ export function DispatchHeaderFields({
 }: DispatchHeaderFieldsProps) {
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-bold text-slate-800">Loading Place</label>
+          </div>
+          <select
+            value={loadingPlace}
+            onChange={(e) => onLoadingPlaceChange(e.target.value)}
+            className="w-full h-11 px-4 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">-- Choose Loading Place --</option>
+            {destinations.map((d, idx) => (
+              <option key={d.id || idx} value={d.name}>
+                {d.name} {d.state ? `(${d.state})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <label className="block text-sm font-bold text-slate-800 mb-2">Dispatch Date *</label>
           <input
@@ -65,7 +86,24 @@ export function DispatchHeaderFields({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-bold text-slate-800">Loading Place</label>
+          </div>
+          <select
+            value={loadingPlace}
+            onChange={(e) => onLoadingPlaceChange(e.target.value)}
+            className="w-full h-11 px-4 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">-- Choose Loading Place --</option>
+            {destinations.map((d, idx) => (
+              <option key={d.id || idx} value={d.name}>
+                {d.name} {d.state ? `(${d.state})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-bold text-slate-800">Booking Source *</label>
