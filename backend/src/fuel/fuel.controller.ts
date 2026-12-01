@@ -6,7 +6,7 @@ import { CreateFuelDto } from './dto/create-fuel.dto';
 @Controller('fuel')
 @UseGuards(AuthGuard('jwt'))
 export class FuelController {
-  constructor(private readonly fuelService: FuelService) {}
+  constructor(private readonly fuelService: FuelService) { }
 
   @Post()
   create(@Body() dto: CreateFuelDto) {
