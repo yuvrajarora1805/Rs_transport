@@ -5,29 +5,40 @@ import { Header } from '../../../components/layout/Header';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { Badge } from '../../../components/ui/Badge';
 import { apiFetch, formatDate, getApiBase } from '../../../lib/api';
-import { Truck } from '../../../types';
-import { PlusCircle, FileSpreadsheet, Upload } from 'lucide-react';
+import { Truck, Transporter } from '../../../types';
+import { PlusCircle, FileSpreadsheet, Upload, Pencil, Trash2 } from 'lucide-react';
+import { ConfirmDeleteModal } from '../../../components/ui/ConfirmDeleteModal';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export default function TrucksPage() {
   const [trucks, setTrucks] = useState<Truck[]>([]);
+  const [transporters, setTransporters] = useState<Transporter[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [editingTruck, setEditingTruck] = useState<any>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Truck | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    async function loadTrucks() {
-      try {
-        const res = await apiFetch<Truck[]>('/masters/trucks');
-        setTrucks(res || []);
-      } catch (err) {
-        console.warn('Notice while loading trucks:', err);
-      } finally {
-        setLoading(false);
-      }
+  const loadTrucks = async () => {
+    try {
+      const [res, trRes] = await Promise.all([
+        apiFetch<Truck[]>('/masters/trucks'),
+        apiFetch<Transporter[]>('/masters/transporters'),
+      ]);
+      setTrucks(res || []);
+      setTransporters(trRes || []);
+    } catch (err) {
+      console.warn('Notice while loading trucks:', err);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     loadTrucks();
   }, []);
 
@@ -102,14 +113,39 @@ export default function TrucksPage() {
     },
     {
       key: 'actions',
-      header: 'Profile',
+      header: 'Action',
       render: (row) => (
-        <Link
-          href={`/masters/trucks/${row.id}`}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-        >
-          View Ledger →
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/masters/trucks/${row.id}`}
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+          >
+            Ledger →
+          </Link>
+          <button
+            type="button"
+            title="Edit Truck"
+            onClick={() => setEditingTruck({
+              id: row.id,
+              truckNo: row.truckNo || (row as any).truck_no || '',
+              ownerName: row.ownerName || (row as any).owner_name || '',
+              mobileNo: row.mobileNo || (row as any).mobile_no || '',
+              transporterId: row.transporterId || (row as any).transporter_id || '',
+              capacity: row.capacity || (row as any).capacity || '',
+            })}
+            className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+          >
+            <Pencil size={14} />
+          </button>
+          <button
+            type="button"
+            title="Delete Truck"
+            onClick={() => setDeleteTarget(row)}
+            className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
       ),
     },
   ];
@@ -161,6 +197,113 @@ export default function TrucksPage() {
           emptyMessage="No trucks registered yet"
         />
       </div>
+
+      {editingTruck && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-bold text-slate-900 text-lg">Edit Truck</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Registration No *</label>
+                <input
+                  type="text"
+                  value={editingTruck.truckNo}
+                  onChange={(e) => setEditingTruck({ ...editingTruck, truckNo: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Owner Name</label>
+                <input
+                  type="text"
+                  value={editingTruck.ownerName}
+                  onChange={(e) => setEditingTruck({ ...editingTruck, ownerName: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Mobile No</label>
+                <input
+                  type="text"
+                  value={editingTruck.mobileNo}
+                  onChange={(e) => setEditingTruck({ ...editingTruck, mobileNo: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Transporter</label>
+                <select
+                  value={editingTruck.transporterId}
+                  onChange={(e) => setEditingTruck({ ...editingTruck, transporterId: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                >
+                  <option value="">Independent</option>
+                  {transporters.map((tr) => (
+                    <option key={tr.id} value={tr.id}>{tr.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Capacity (MT)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={editingTruck.capacity}
+                  onChange={(e) => setEditingTruck({ ...editingTruck, capacity: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setEditingTruck(null)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+              <button
+                type="button"
+                disabled={savingEdit}
+                onClick={async () => {
+                  setSavingEdit(true);
+                  try {
+                    await apiFetch(`/masters/trucks/${editingTruck.id}`, {
+                      method: 'PATCH',
+                      body: JSON.stringify(editingTruck),
+                    });
+                    setEditingTruck(null);
+                    await loadTrucks();
+                  } catch (err: any) {
+                    alert(err.message || 'Failed to update truck');
+                  } finally {
+                    setSavingEdit(false);
+                  }
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+              >
+                {savingEdit ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          setDeleteLoading(true);
+          try {
+            await apiFetch(`/masters/trucks/${deleteTarget.id}`, { method: 'DELETE' });
+            setDeleteTarget(null);
+            await loadTrucks();
+          } catch (err: any) {
+            alert(err.message || 'Failed to delete truck');
+          } finally {
+            setDeleteLoading(false);
+          }
+        }}
+        loading={deleteLoading}
+        title="Delete Truck"
+        message="Are you sure you want to delete this truck? Trucks with linked dispatches, trips, or fuel records cannot be deleted."
+        itemName={deleteTarget ? (deleteTarget.truckNo || (deleteTarget as any).truck_no) : undefined}
+      />
     </div>
   );
 }

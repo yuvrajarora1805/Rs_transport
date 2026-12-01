@@ -111,4 +111,49 @@ export class TrucksService {
     );
     return res.rows;
   }
+
+  async update(id: string, body: any) {
+    const existing = await this.db.query('SELECT id FROM trucks WHERE id = ?', [id]);
+    if (existing.rows.length === 0) {
+      throw new NotFoundException(`Truck ${id} not found`);
+    }
+    const truckNo = body.truckNo ? String(body.truckNo).trim().toUpperCase() : undefined;
+    if (truckNo) {
+      const dup = await this.db.query('SELECT id FROM trucks WHERE truck_no = ? AND id != ?', [truckNo, id]);
+      if (dup.rows.length > 0) {
+        throw new ConflictException(`Truck ${truckNo} already exists`);
+      }
+    }
+    await this.db.query(
+      `UPDATE trucks
+       SET truck_no = COALESCE(?, truck_no),
+           owner_name = ?,
+           mobile_no = ?,
+           transporter_id = ?,
+           capacity = ?
+       WHERE id = ?`,
+      [
+        truckNo || null,
+        body.ownerName ?? null,
+        body.mobileNo ?? null,
+        body.transporterId || null,
+        body.capacity ? Number(body.capacity) : null,
+        id,
+      ],
+    );
+    return this.findOne(id);
+  }
+
+  async remove(id: string) {
+    const existing = await this.db.query('SELECT id FROM trucks WHERE id = ?', [id]);
+    if (existing.rows.length === 0) {
+      throw new NotFoundException(`Truck ${id} not found`);
+    }
+    try {
+      await this.db.query('DELETE FROM trucks WHERE id = ?', [id]);
+      return { success: true, message: 'Truck deleted' };
+    } catch {
+      throw new ConflictException('Cannot delete truck because it has linked dispatches, trips, or fuel records');
+    }
+  }
 }
