@@ -33,7 +33,9 @@ export default function InvoiceGeneratorPage() {
   const [sources, setSources] = useState<{ id: string; name: string }[]>([]);
   const [bankName, setBankName] = useState('CANARA BANK OF INDIA');
   const [accountName, setAccountName] = useState(isRanbir ? 'RANBIR LOGISTICS' : 'RS TRANSPORT COMPANY');
-  const [accountNo, setAccountNo] = useState('120032428339');
+  const [accountNo, setAccountNo] = useState(isRanbir ? '120032428339' : '12002669206');
+  const [ifscCode, setIfscCode] = useState('CNRB0002104');
+  const [branchName, setBranchName] = useState('Kotkapura, Punjab – 151204');
 
   const [rows, setRows] = useState<InvoiceRow[]>([
     { id: 'r-1', shiftingFrom: '', dateFrom: todayIso, dateTo: todayIso, rate: '1300', weight: '' },
@@ -41,6 +43,7 @@ export default function InvoiceGeneratorPage() {
 
   useEffect(() => {
     setAccountName(isRanbir ? 'RANBIR LOGISTICS' : 'RS TRANSPORT COMPANY');
+    setAccountNo(isRanbir ? '120032428339' : '12002669206');
   }, [isRanbir]);
 
   useEffect(() => {
@@ -188,7 +191,7 @@ export default function InvoiceGeneratorPage() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 pt-2 border-t border-slate-200">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
               <input type="text" value={bankName} onChange={(e) => setBankName(e.target.value)} className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs uppercase" />
@@ -200,6 +203,14 @@ export default function InvoiceGeneratorPage() {
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">A/C No.</label>
               <input type="text" value={accountNo} onChange={(e) => setAccountNo(e.target.value)} className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">IFSC</label>
+              <input type="text" value={ifscCode} onChange={(e) => setIfscCode(e.target.value)} className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs uppercase" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Branch</label>
+              <input type="text" value={branchName} onChange={(e) => setBranchName(e.target.value)} className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs" />
             </div>
           </div>
         </div>
@@ -270,10 +281,12 @@ export default function InvoiceGeneratorPage() {
           {/* Footer: Bank Details & Signature */}
           </div>
           <div className="flex justify-between items-end pt-6">
-            <div className="border border-slate-900 p-3 text-xs font-bold space-y-1 min-w-[240px]">
+            <div className="border border-slate-900 p-3 text-xs font-bold space-y-1 min-w-[260px]">
               <p className="uppercase">{bankName}</p>
               <p className="uppercase">{accountName}</p>
-              <p>A/C NO. {accountNo}</p>
+              <p>A/C No: {accountNo}</p>
+              <p>IFSC: {ifscCode}</p>
+              <p>BRANCH: {branchName}</p>
             </div>
             <div className="text-right text-xs font-bold text-blue-900 space-y-6">
               <p>For {isRanbir ? 'Ranbir Logistics' : 'RS Transport Company'}</p>
