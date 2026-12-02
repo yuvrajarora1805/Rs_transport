@@ -64,7 +64,7 @@ export default function InvoiceGeneratorPage() {
   const totalAmount = rows.reduce((s, r) => s + Math.round((Number(r.rate) || 0) * (Number(r.weight) || 0)), 0);
 
   return (
-    <div className="pb-12">
+    <div className="pb-12 print:pb-0">
       <div className="print:hidden">
         <Header
           title="Invoice Generator"
@@ -81,7 +81,7 @@ export default function InvoiceGeneratorPage() {
         />
       </div>
 
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto print:p-0 print:max-w-none print:space-y-0">
         {/* Editor Form (hidden when printing) */}
         <div className="print:hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -226,7 +226,7 @@ export default function InvoiceGeneratorPage() {
             alt="Letterhead"
             className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
           />
-          <div className="relative z-10 px-10 sm:px-14 pt-48 pb-24 min-h-[1050px] print:min-h-[297mm] flex flex-col justify-between">
+          <div className="relative z-10 px-10 sm:px-14 pt-48 pb-24 min-h-[1050px] print:min-h-0 print:h-[296mm] print:overflow-hidden flex flex-col justify-between">
             <div>
 
           {/* Ref & Date */}
