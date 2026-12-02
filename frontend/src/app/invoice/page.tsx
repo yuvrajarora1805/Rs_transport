@@ -215,7 +215,8 @@ export default function InvoiceGeneratorPage() {
             alt="Letterhead"
             className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
           />
-          <div className="relative z-10 px-10 sm:px-14 pt-48 pb-24">
+          <div className="relative z-10 px-10 sm:px-14 pt-48 pb-24 min-h-[1050px] print:min-h-[297mm] flex flex-col justify-between">
+            <div>
 
           {/* Ref & Date */}
           <div className="flex justify-between items-center text-xs font-bold mb-6">
@@ -267,6 +268,7 @@ export default function InvoiceGeneratorPage() {
           </table>
 
           {/* Footer: Bank Details & Signature */}
+          </div>
           <div className="flex justify-between items-end pt-6">
             <div className="border border-slate-900 p-3 text-xs font-bold space-y-1 min-w-[240px]">
               <p className="uppercase">{bankName}</p>
