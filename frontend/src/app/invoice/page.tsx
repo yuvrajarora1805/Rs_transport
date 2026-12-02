@@ -204,30 +204,18 @@ export default function InvoiceGeneratorPage() {
           </div>
         </div>
 
-        {/* Printable Invoice Preview (BILL 13 Layout) */}
-        <div className="bg-white border border-slate-300 shadow-sm p-8 sm:p-10 print:border-0 print:shadow-none print:p-0 text-slate-900">
-          {/* Letterhead */}
-          <div className="flex items-center justify-between border-b-4 border-slate-900 pb-4 mb-6">
-            <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 rounded-xl flex items-center justify-center font-black text-2xl text-white ${isRanbir ? 'bg-red-700' : 'bg-blue-800'}`}>
-                {activeCompany.initials}
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-wide text-slate-900">
-                  {isRanbir ? 'RANBIR LOGISTICS' : 'RS TRANSPORT COMPANY'}
-                </h1>
-                <p className="text-xs font-bold tracking-widest text-red-700 uppercase">
-                  {activeCompany.tagline}
-                </p>
-              </div>
-            </div>
-            <div className="text-right text-xs font-semibold text-slate-700 space-y-0.5">
-              <p className="font-bold text-slate-900">9914278886</p>
-              <p className="font-bold text-slate-900">9914478886</p>
-              <p>Bathinda Road, Kotkapura - 151204.</p>
-              <p>District Faridkot. Punjab</p>
-            </div>
-          </div>
+        {/* Printable Invoice Preview (Official Letterhead Background) */}
+        <div
+          className="relative bg-white border border-slate-300 shadow-sm print:border-0 print:shadow-none text-slate-900 overflow-hidden"
+          style={{
+            minHeight: '1050px',
+            backgroundImage: "url('/letterhead.png')",
+            backgroundSize: '100% 100%',
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'top center',
+          }}
+        >
+          <div className="px-10 sm:px-14 pt-48 pb-24">
 
           {/* Ref & Date */}
           <div className="flex justify-between items-center text-xs font-bold mb-6">
@@ -290,8 +278,10 @@ export default function InvoiceGeneratorPage() {
               <p>Prop.</p>
             </div>
           </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
