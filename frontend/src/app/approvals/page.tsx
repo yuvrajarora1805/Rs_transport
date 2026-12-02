@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
-import { CheckCircle2, XCircle, Clock, Activity, ShieldCheck, UserPlus, Trash2, Pencil } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, Activity, ShieldCheck, UserPlus, Trash2, Pencil, Eye, EyeOff } from 'lucide-react';
 
 interface PendingItem {
   id: string;
@@ -37,6 +37,8 @@ export default function ApprovalsPage() {
   const [mailStatus, setMailStatus] = useState('');
   const [newUser, setNewUser] = useState({ username: '', password: '', fullName: '', role: 'MANAGER', assignedCompany: 'ALL' });
   const [editingUser, setEditingUser] = useState<any>(null);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showEditPwd, setShowEditPwd] = useState(false);
   const [userMsg, setUserMsg] = useState('');
 
   const fetchData = async () => {
@@ -297,15 +299,24 @@ export default function ApprovalsPage() {
               onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
             />
-            <input
-              type="password"
-              required
-              minLength={6}
-              placeholder="Password (min 6 characters)"
-              value={newUser.password}
-              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
+            <div className="relative">
+              <input
+                type={showNewPwd ? 'text' : 'password'}
+                required
+                minLength={6}
+                placeholder="Password (min 6 characters)"
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                className="w-full px-3 pr-9 py-2 border border-slate-300 rounded-lg text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPwd((v) => !v)}
+                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+              >
+                {showNewPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
             <select
               value={newUser.role}
               onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
@@ -495,13 +506,22 @@ export default function ApprovalsPage() {
               onChange={(e) => setEditingUser({ ...editingUser, full_name: e.target.value })}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
             />
-            <input
-              type="password"
-              placeholder="New Password (leave blank to keep)"
-              value={editingUser.password || ''}
-              onChange={(e) => setEditingUser({ ...editingUser, password: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
+            <div className="relative">
+              <input
+                type={showEditPwd ? 'text' : 'password'}
+                placeholder="New Password (leave blank to keep)"
+                value={editingUser.password || ''}
+                onChange={(e) => setEditingUser({ ...editingUser, password: e.target.value })}
+                className="w-full px-3 pr-9 py-2 border border-slate-300 rounded-lg text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowEditPwd((v) => !v)}
+                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+              >
+                {showEditPwd ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
             <select
               value={editingUser.role || 'MANAGER'}
               onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}
