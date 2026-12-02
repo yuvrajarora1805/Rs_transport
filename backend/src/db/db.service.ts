@@ -171,13 +171,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
       } catch (e: any) {}
     }
 
-    try {
-      const seedPath = path.join(process.cwd(), 'sql', 'seed_mysql.sql');
-      if (fs.existsSync(seedPath)) {
-        const seedSql = fs.readFileSync(seedPath, 'utf8');
-        await this.pool.query(seedSql);
-        this.logger.log('MySQL master records seeded successfully');
-      }
-    } catch (err: any) {}
+    // Auto-seeding of master records disabled so cleared tables stay empty on restart.
+    // Only admin/user accounts remain in the users table.
   }
 }
