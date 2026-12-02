@@ -48,8 +48,8 @@ export class MailService implements OnModuleInit {
   }
 
   async sendEodEmail(toEmail?: string) {
-    const targetDate = new Date().toISOString().split('T')[0];
-    const [disp, trips, sett, pay, alerts] = await Promise.all([
+    const targetDate = new Date(Date.now() + 330 * 60 * 1000).toISOString().split('T')[0];
+    const [disp, trips, sett, pay, alerts, dispatchBreakdown] = await Promise.all([
       this.db.query(
         'SELECT COUNT(*) as total_dispatches, COUNT(DISTINCT truck_id) as total_trucks FROM dispatches WHERE is_cancelled = false AND DATE(date) = ?',
         [targetDate],
@@ -67,6 +67,17 @@ export class MailService implements OnModuleInit {
         [targetDate],
       ),
       this.activityService.getAlerts(),
+      this.db.query(
+        `SELECT s.name AS source_name, COALESCE(d.destination, '-') AS destination,
+                COUNT(d.id) AS dispatch_count, COUNT(DISTINCT d.truck_id) AS truck_count,
+                COALESCE(SUM(d.bales), 0) AS total_bales
+         FROM dispatches d
+         JOIN sources s ON d.source_id = s.id
+         WHERE d.is_cancelled = false AND DATE(d.date) = ?
+         GROUP BY s.name, COALESCE(d.destination, '-')
+         ORDER BY total_bales DESC`,
+        [targetDate],
+      ),
     ]);
 
     const dRow: any = disp.rows[0] || {};
@@ -100,6 +111,18 @@ export class MailService implements OnModuleInit {
                 <td style="padding:10px;border:1px solid #e2e8f0;"><b>Pending Settlements</b><br/><span style="font-size:18px;color:#b45309;">${sRow.pending_settlements || 0}</span></td>
               </tr>
             </table>
+            ${dispatchBreakdown.rows.length > 0 ? `
+              <h3 style="margin:16px 0 8px;font-size:15px;color:#0f172a;">Today's Dispatches Breakdown</h3>
+              <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;">
+                <tr style="background:#eff6ff;color:#1e3a8a;">
+                  <th style="padding:7px;text-align:left;border:1px solid #e2e8f0;">Party / Source Loaded</th>
+                  <th style="padding:7px;text-align:left;border:1px solid #e2e8f0;">Destination Place</th>
+                  <th style="padding:7px;text-align:right;border:1px solid #e2e8f0;">Trucks</th>
+                  <th style="padding:7px;text-align:right;border:1px solid #e2e8f0;">Bales</th>
+                </tr>
+                ${dispatchBreakdown.rows.map((r: any) => `<tr><td style="padding:6px;border:1px solid #e2e8f0;"><b>${r.source_name}</b></td><td style="padding:6px;border:1px solid #e2e8f0;">${r.destination}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:right;">${r.truck_count || 0}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:right;font-weight:bold;">${r.total_bales || 0}</td></tr>`).join('')}
+              </table>
+            ` : ''}
             <h3 style="margin:0 0 10px;font-size:15px;color:#0f172a;">Operational Alerts & Truck Details</h3>
             <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
               <tr><td style="padding:8px;border-bottom:1px solid #f1f5f9;">Dispatches Without Diesel Slip</td><td style="padding:8px;border-bottom:1px solid #f1f5f9;text-align:right;font-weight:bold;color:#b45309;">${alerts.dispatchesWithoutFuel.length}</td></tr>
