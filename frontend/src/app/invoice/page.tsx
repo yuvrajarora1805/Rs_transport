@@ -205,17 +205,17 @@ export default function InvoiceGeneratorPage() {
         </div>
 
         {/* Printable Invoice Preview (Official Letterhead Background) */}
+        <style>{`@media print { @page { size: A4; margin: 0; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
         <div
           className="relative bg-white border border-slate-300 shadow-sm print:border-0 print:shadow-none text-slate-900 overflow-hidden"
-          style={{
-            minHeight: '1050px',
-            backgroundImage: isRanbir ? "url('/letterhead-ranbir.png')" : "url('/letterhead-rs.png')",
-            backgroundSize: '100% 100%',
-            backgroundRepeat: 'no-repeat',
-            backgroundPosition: 'top center',
-          }}
+          style={{ minHeight: '1050px' }}
         >
-          <div className="px-10 sm:px-14 pt-48 pb-24">
+          <img
+            src={isRanbir ? '/letterhead-ranbir.png' : '/letterhead-rs.png'}
+            alt="Letterhead"
+            className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
+          />
+          <div className="relative z-10 px-10 sm:px-14 pt-48 pb-24">
 
           {/* Ref & Date */}
           <div className="flex justify-between items-center text-xs font-bold mb-6">
