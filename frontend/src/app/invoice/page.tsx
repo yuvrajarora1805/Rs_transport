@@ -209,7 +209,7 @@ export default function InvoiceGeneratorPage() {
           className="relative bg-white border border-slate-300 shadow-sm print:border-0 print:shadow-none text-slate-900 overflow-hidden"
           style={{
             minHeight: '1050px',
-            backgroundImage: "url('/letterhead.png')",
+            backgroundImage: isRanbir ? "url('/letterhead-ranbir.png')" : "url('/letterhead-rs.png')",
             backgroundSize: '100% 100%',
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'top center',
