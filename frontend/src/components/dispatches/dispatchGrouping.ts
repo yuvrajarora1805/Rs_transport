@@ -37,10 +37,14 @@ export function groupDispatchesByOrder(dispatches: Dispatch[]): GroupedDispatchO
     const srcId = d.sourceId || (d as any).source_id || '';
     const dest = (d.destination || '').trim();
 
-    // Group dispatches that share the same date, SR number, and source
+    const material = ((d as any).material || 'Cotton Bales').trim();
+    const createdMs = new Date((d as any).created_at || d.date || 0).getTime();
+    const batchBucket = Number.isFinite(createdMs) ? Math.floor(createdMs / 10000) : d.id;
+
+    // Group dispatches that share the same date, SR number, and source (or same 10s batch when SR is blank)
     const key = sr
       ? `${dateStr}_${sr}_${srcId}_${dest}`
-      : `single_${d.id}`;
+      : `batch_${dateStr}_${srcId}_${dest}_${material}_${batchBucket}`;
 
     if (!groups[key]) {
       groups[key] = {
