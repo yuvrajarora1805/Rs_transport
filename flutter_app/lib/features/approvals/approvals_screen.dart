@@ -13,6 +13,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
   bool _loading = true;
   List<dynamic> _unlockRequests = [];
   List<dynamic> _pending = [];
+  List<dynamic> _activeManagers = [];
 
   @override
   void initState() {
@@ -26,11 +27,20 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       final results = await Future.wait([
         _dio.get('/auth/access-requests'),
         _dio.get('/approvals/pending'),
+        _dio.get('/auth/users'),
       ]);
       final pData = results[1].data as Map<String, dynamic>? ?? {};
+      final users = (results[2].data as List?) ?? [];
+      final now = DateTime.now();
+      final active = users.where((u) {
+        if (u['role'] != 'MANAGER' || u['temp_unlocked_until'] == null) return false;
+        final dt = DateTime.tryParse(u['temp_unlocked_until'].toString());
+        return dt != null && dt.isAfter(now);
+      }).toList();
       if (mounted) {
         setState(() {
           _unlockRequests = (results[0].data as List?) ?? [];
+          _activeManagers = active;
           _pending = [
             ...((pData['dispatches'] as List?) ?? []),
             ...((pData['trips'] as List?) ?? []),
@@ -51,6 +61,11 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
 
   Future<void> _rejectUnlock(String id) async {
     await _dio.post('/auth/access-requests/$id/reject');
+    await _loadAll();
+  }
+
+  Future<void> _revokeManager(String userId) async {
+    await _dio.post('/auth/users/$userId/lock');
     await _loadAll();
   }
 
@@ -91,6 +106,24 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                                   onPressed: () => _rejectUnlock(req['id']),
                                 ),
                               ],
+                            ),
+                          ),
+                        )),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_activeManagers.isNotEmpty) ...[
+                    Text('Active Unlocked Managers (${_activeManagers.length})',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    const SizedBox(height: 8),
+                    ..._activeManagers.map((u) => Card(
+                          color: Colors.green.shade50,
+                          child: ListTile(
+                            title: Text('${u['full_name'] ?? u['username']} (@${u['username']})'),
+                            subtitle: const Text('Dashboard currently unlocked'),
+                            trailing: TextButton.icon(
+                              icon: const Icon(Icons.lock, color: Colors.red, size: 18),
+                              label: const Text('Revoke', style: TextStyle(color: Colors.red)),
+                              onPressed: () => _revokeManager(u['id'].toString()),
                             ),
                           ),
                         )),
