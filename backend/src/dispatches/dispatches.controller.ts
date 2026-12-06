@@ -58,6 +58,11 @@ export class DispatchesController {
     return this.dispatchesService.removeLoadingPlace(id);
   }
 
+  @Get(':id/linked')
+  getLinkedEntries(@Param('id') id: string) {
+    return this.dispatchesService.getLinkedEntries(id);
+  }
+
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')

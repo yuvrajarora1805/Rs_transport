@@ -236,13 +236,44 @@ export class DispatchesService {
     return { success: true, id };
   }
 
+  async getLinkedEntries(id: string) {
+    const trips = await this.db.query('SELECT id, trip_no FROM trips WHERE dispatch_id = ?', [id]);
+    const tripIds = trips.rows.map((t: any) => t.id);
+    let fuelCount = 0;
+    let settlementCount = 0;
+    if (tripIds.length > 0) {
+      const ph = tripIds.map(() => '?').join(',');
+      const [fRes, sRes] = await Promise.all([
+        this.db.query(`SELECT COUNT(*) AS cnt FROM fuel_transactions WHERE trip_id IN (${ph})`, tripIds),
+        this.db.query(`SELECT COUNT(*) AS cnt FROM settlements WHERE trip_id IN (${ph})`, tripIds),
+      ]);
+      fuelCount = Number(fRes.rows[0]?.cnt || 0);
+      settlementCount = Number(sRes.rows[0]?.cnt || 0);
+    }
+    return {
+      trips: trips.rows,
+      tripCount: trips.rows.length,
+      fuelCount,
+      settlementCount,
+    };
+  }
+
   async remove(id: string) {
     const dispatch = await this.db.query('SELECT * FROM dispatches WHERE id = ?', [id]);
     if (dispatch.rows.length === 0) {
       throw new NotFoundException(`Dispatch ${id} not found`);
     }
-    // Hard delete or cancel dispatch
+    const trips = await this.db.query('SELECT id FROM trips WHERE dispatch_id = ?', [id]);
+    const tripIds = trips.rows.map((t: any) => t.id);
+    if (tripIds.length > 0) {
+      const ph = tripIds.map(() => '?').join(',');
+      await this.db.query(`DELETE FROM payments WHERE settlement_id IN (SELECT id FROM settlements WHERE trip_id IN (${ph}))`, tripIds);
+      await this.db.query(`DELETE FROM settlements WHERE trip_id IN (${ph})`, tripIds);
+      await this.db.query(`DELETE FROM advances WHERE trip_id IN (${ph})`, tripIds);
+      await this.db.query(`DELETE FROM fuel_transactions WHERE trip_id IN (${ph})`, tripIds);
+      await this.db.query(`DELETE FROM trips WHERE id IN (${ph})`, tripIds);
+    }
     await this.db.query('DELETE FROM dispatches WHERE id = ?', [id]);
-    return { success: true, message: 'Dispatch entry deleted' };
+    return { success: true, message: 'Dispatch and all linked entries deleted' };
   }
 }

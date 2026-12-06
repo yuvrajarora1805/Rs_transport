@@ -19,7 +19,15 @@ export default function DispatchesPage() {
   const [selectedSource, setSelectedSource] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<Dispatch | null>(null);
+  const [linkedCounts, setLinkedCounts] = useState<{ tripCount: number; fuelCount: number; settlementCount: number } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  useEffect(() => {
+    if (!deleteTarget) { setLinkedCounts(null); return; }
+    apiFetch<{ tripCount: number; fuelCount: number; settlementCount: number }>(`/dispatches/${deleteTarget.id}/linked`)
+      .then((res) => setLinkedCounts(res))
+      .catch(() => setLinkedCounts(null));
+  }, [deleteTarget]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const totalBales = dispatches.reduce((acc, d) => acc + (Number(d.bales) || 0), 0);
@@ -207,7 +215,11 @@ export default function DispatchesPage() {
         onConfirm={handleDelete}
         loading={deleteLoading}
         title="Delete Dispatch Entry"
-        message="Are you sure you want to delete this dispatch entry? This will permanently remove the record from dispatch registers."
+        message={
+          linkedCounts && (linkedCounts.tripCount > 0 || linkedCounts.fuelCount > 0 || linkedCounts.settlementCount > 0)
+            ? `This will permanently delete this dispatch AND its linked entries: ${linkedCounts.tripCount} Trip(s), ${linkedCounts.fuelCount} Diesel slip(s), and ${linkedCounts.settlementCount} Settlement(s).`
+            : 'Are you sure you want to delete this dispatch entry? This will permanently remove the record from dispatch registers.'
+        }
         itemName={deleteTarget ? `${deleteTarget.truck?.truckNo || (deleteTarget as any).truck_no || 'Truck'} • SR #${deleteTarget.srNo || (deleteTarget as any).sr_no || 'N/A'}` : undefined}
       />
 
