@@ -221,51 +221,6 @@ export class MailService implements OnModuleInit {
       await this.whatsappService.sendText(msg);
     }
 
-
-    const tillDateMap: Record<string, { bales: number; weight: number }> = {};
-    for (const row of tillDateTotals.rows as any[]) {
-      tillDateMap[row.source_name] = {
-        bales: Number(row.total_bales_till_date || 0),
-        weight: Number(row.total_weight_till_date || 0),
-      };
-    }
-
-    const partyGroups: Record<string, { destinations: { name: string; trucks: number }[]; trucks: number; bales: number; weight: number }> = {};
-    for (const r of dispatchBreakdown.rows as any[]) {
-      if (!partyGroups[r.source_name]) {
-        partyGroups[r.source_name] = { destinations: [], trucks: 0, bales: 0, weight: 0 };
-      }
-      const trk = Number(r.truck_count || 0);
-      partyGroups[r.source_name].destinations.push({ name: r.destination, trucks: trk });
-      partyGroups[r.source_name].trucks += trk;
-      partyGroups[r.source_name].bales += Number(r.total_bales || 0);
-      partyGroups[r.source_name].weight += Number(r.total_weight_mt || 0);
-    }
-
-    const [yyyy, mm, dd] = targetDate.split('-');
-    const displayDate = `${dd}/${mm}/${yyyy}`;
-
-    await this.whatsappService.sendText(
-      `📊 *RS Transport EOD Summary (${displayDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
-    );
-
-    for (const [partyName, g] of Object.entries(partyGroups)) {
-      const till = tillDateMap[partyName] || { bales: g.bales, weight: g.weight };
-      const destLines = g.destinations.map((d) => `${d.name}: ${String(d.trucks).padStart(2, '0')}`).join('\n');
-      const msg = [
-        `*Date ${displayDate}*`,
-        `Big Bales`,
-        `*Party Name:- ${partyName}*`,
-        destLines,
-        `No. of Vehicles Dispatched :- ${g.trucks}`,
-        `No. of Bales :- ${g.bales}`,
-        `Total bales Shifted till date :- ${till.bales}`,
-        `Total weight shifted :- ${g.weight.toFixed(3)} MT`,
-        `Total weight till date :- ${till.weight.toFixed(3)} MT`,
-      ].join('\n');
-      await this.whatsappService.sendText(msg);
-    }
-
     return { success: true, to: recipients, date: targetDate };
   }
 
