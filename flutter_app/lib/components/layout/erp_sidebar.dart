@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../context/company_context.dart';
+import '../../features/approvals/approvals_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 
 class ERPSidebar extends StatelessWidget {
   final int selectedIndex;
