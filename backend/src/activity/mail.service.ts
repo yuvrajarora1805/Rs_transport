@@ -170,12 +170,18 @@ export class MailService implements OnModuleInit {
       const list = emailRows.rows.map((r: any) => r.email).filter(Boolean);
       recipients = list.length > 0 ? list.join(', ') : (process.env.ADMIN_EMAIL || 'rs@omvky.com');
     }
-    await transporter.sendMail({
-      from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
-      to: recipients,
-      subject: `RS Transport EOD Summary & Alerts — ${targetDate}`,
-      html,
-    });
+    let emailError: string | null = null;
+    try {
+      await transporter.sendMail({
+        from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
+        to: recipients,
+        subject: `RS Transport EOD Summary & Alerts — ${targetDate}`,
+        html,
+      });
+    } catch (err: any) {
+      emailError = err.message;
+      this.logger.warn(`EOD email send failed: ${err.message}`);
+    }
 
     const tillDateMap: Record<string, { bales: number; weight: number }> = {};
     for (const row of tillDateTotals.rows as any[]) {
