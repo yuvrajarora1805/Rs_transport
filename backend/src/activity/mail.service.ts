@@ -49,7 +49,7 @@ export class MailService implements OnModuleInit {
 
   async sendEodEmail(toEmail?: string) {
     const targetDate = new Date(Date.now() + 330 * 60 * 1000).toISOString().split('T')[0];
-    const [disp, trips, sett, pay, alerts, dispatchBreakdown] = await Promise.all([
+    const [disp, trips, sett, pay, alerts, dispatchBreakdown, tillDateTotals] = await Promise.all([
       this.db.query(
         'SELECT COUNT(*) as total_dispatches, COUNT(DISTINCT truck_id) as total_trucks FROM dispatches WHERE is_cancelled = false AND DATE(date) = ?',
         [targetDate],
@@ -68,15 +68,27 @@ export class MailService implements OnModuleInit {
       ),
       this.activityService.getAlerts(),
       this.db.query(
-        `SELECT s.name AS source_name, COALESCE(d.destination, '-') AS destination,
+        `SELECT s.name AS source_name, COALESCE(d.destination, 'Other') AS destination,
                 COUNT(d.id) AS dispatch_count, COUNT(DISTINCT d.truck_id) AS truck_count,
-                COALESCE(SUM(d.bales), 0) AS total_bales
+                COALESCE(SUM(d.bales), 0) AS total_bales,
+                COALESCE(SUM(tr.net_weight), 0) AS total_weight_mt
          FROM dispatches d
          JOIN sources s ON d.source_id = s.id
+         LEFT JOIN trips tr ON tr.dispatch_id = d.id
          WHERE d.is_cancelled = false AND DATE(d.date) = ?
-         GROUP BY s.name, COALESCE(d.destination, '-')
-         ORDER BY total_bales DESC`,
+         GROUP BY s.name, COALESCE(d.destination, 'Other')
+         ORDER BY s.name ASC, total_bales DESC`,
         [targetDate],
+      ),
+      this.db.query(
+        `SELECT s.name AS source_name,
+                COALESCE(SUM(d.bales), 0) AS total_bales_till_date,
+                COALESCE(SUM(tr.net_weight), 0) AS total_weight_till_date
+         FROM dispatches d
+         JOIN sources s ON d.source_id = s.id
+         LEFT JOIN trips tr ON tr.dispatch_id = d.id
+         WHERE d.is_cancelled = false
+         GROUP BY s.name`,
       ),
     ]);
 
@@ -165,39 +177,93 @@ export class MailService implements OnModuleInit {
       html,
     });
 
+    const tillDateMap: Record<string, { bales: number; weight: number }> = {};
+    for (const row of tillDateTotals.rows as any[]) {
+      tillDateMap[row.source_name] = {
+        bales: Number(row.total_bales_till_date || 0),
+        weight: Number(row.total_weight_till_date || 0),
+      };
+    }
+
+    const partyGroups: Record<string, { destinations: { name: string; trucks: number }[]; trucks: number; bales: number; weight: number }> = {};
+    for (const r of dispatchBreakdown.rows as any[]) {
+      if (!partyGroups[r.source_name]) {
+        partyGroups[r.source_name] = { destinations: [], trucks: 0, bales: 0, weight: 0 };
+      }
+      const trk = Number(r.truck_count || 0);
+      partyGroups[r.source_name].destinations.push({ name: r.destination, trucks: trk });
+      partyGroups[r.source_name].trucks += trk;
+      partyGroups[r.source_name].bales += Number(r.total_bales || 0);
+      partyGroups[r.source_name].weight += Number(r.total_weight_mt || 0);
+    }
+
+    const [yyyy, mm, dd] = targetDate.split('-');
+    const displayDate = `${dd}/${mm}/${yyyy}`;
+
     await this.whatsappService.sendText(
-      `📊 *RS Transport EOD Summary (${targetDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
+      `📊 *RS Transport EOD Summary (${displayDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
     );
 
-    if (dispatchBreakdown.rows.length > 0) {
-      const chunkSize = 10;
-      const totalChunks = Math.ceil(dispatchBreakdown.rows.length / chunkSize);
-      for (let i = 0; i < dispatchBreakdown.rows.length; i += chunkSize) {
-        const chunk = dispatchBreakdown.rows.slice(i, i + chunkSize);
-        const partLabel = totalChunks > 1 ? ` (${Math.floor(i / chunkSize) + 1}/${totalChunks})` : '';
-        const lines = chunk
-          .map((r: any) => `• ${r.source_name} → ${r.destination}: ${r.truck_count || 0} trucks, ${r.total_bales || 0} bales`)
-          .join('\n');
-        await this.whatsappService.sendText(`🚛 *Dispatches Breakdown${partLabel}:*\n${lines}`);
-      }
+    for (const [partyName, g] of Object.entries(partyGroups)) {
+      const till = tillDateMap[partyName] || { bales: g.bales, weight: g.weight };
+      const destLines = g.destinations.map((d) => `${d.name}: ${String(d.trucks).padStart(2, '0')}`).join('\n');
+      const msg = [
+        `*Date ${displayDate}*`,
+        `Big Bales`,
+        `*Party Name:- ${partyName}*`,
+        destLines,
+        `No. of Vehicles Dispatched :- ${g.trucks}`,
+        `No. of Bales :- ${g.bales}`,
+        `Total bales Shifted till date :- ${till.bales}`,
+        `Total weight shifted :- ${g.weight.toFixed(3)} MT`,
+        `Total weight till date :- ${till.weight.toFixed(3)} MT`,
+      ].join('\n');
+      await this.whatsappService.sendText(msg);
     }
 
 
+    const tillDateMap: Record<string, { bales: number; weight: number }> = {};
+    for (const row of tillDateTotals.rows as any[]) {
+      tillDateMap[row.source_name] = {
+        bales: Number(row.total_bales_till_date || 0),
+        weight: Number(row.total_weight_till_date || 0),
+      };
+    }
+
+    const partyGroups: Record<string, { destinations: { name: string; trucks: number }[]; trucks: number; bales: number; weight: number }> = {};
+    for (const r of dispatchBreakdown.rows as any[]) {
+      if (!partyGroups[r.source_name]) {
+        partyGroups[r.source_name] = { destinations: [], trucks: 0, bales: 0, weight: 0 };
+      }
+      const trk = Number(r.truck_count || 0);
+      partyGroups[r.source_name].destinations.push({ name: r.destination, trucks: trk });
+      partyGroups[r.source_name].trucks += trk;
+      partyGroups[r.source_name].bales += Number(r.total_bales || 0);
+      partyGroups[r.source_name].weight += Number(r.total_weight_mt || 0);
+    }
+
+    const [yyyy, mm, dd] = targetDate.split('-');
+    const displayDate = `${dd}/${mm}/${yyyy}`;
+
     await this.whatsappService.sendText(
-      `📊 *RS Transport EOD Summary (${targetDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
+      `📊 *RS Transport EOD Summary (${displayDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
     );
 
-    if (dispatchBreakdown.rows.length > 0) {
-      const chunkSize = 10;
-      const totalChunks = Math.ceil(dispatchBreakdown.rows.length / chunkSize);
-      for (let i = 0; i < dispatchBreakdown.rows.length; i += chunkSize) {
-        const chunk = dispatchBreakdown.rows.slice(i, i + chunkSize);
-        const partLabel = totalChunks > 1 ? ` (${Math.floor(i / chunkSize) + 1}/${totalChunks})` : '';
-        const lines = chunk
-          .map((r: any) => `• ${r.source_name} → ${r.destination}: ${r.truck_count || 0} trucks, ${r.total_bales || 0} bales`)
-          .join('\n');
-        await this.whatsappService.sendText(`🚛 *Dispatches Breakdown${partLabel}:*\n${lines}`);
-      }
+    for (const [partyName, g] of Object.entries(partyGroups)) {
+      const till = tillDateMap[partyName] || { bales: g.bales, weight: g.weight };
+      const destLines = g.destinations.map((d) => `${d.name}: ${String(d.trucks).padStart(2, '0')}`).join('\n');
+      const msg = [
+        `*Date ${displayDate}*`,
+        `Big Bales`,
+        `*Party Name:- ${partyName}*`,
+        destLines,
+        `No. of Vehicles Dispatched :- ${g.trucks}`,
+        `No. of Bales :- ${g.bales}`,
+        `Total bales Shifted till date :- ${till.bales}`,
+        `Total weight shifted :- ${g.weight.toFixed(3)} MT`,
+        `Total weight till date :- ${till.weight.toFixed(3)} MT`,
+      ].join('\n');
+      await this.whatsappService.sendText(msg);
     }
 
     return { success: true, to: recipients, date: targetDate };
