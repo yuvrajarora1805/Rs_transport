@@ -60,43 +60,73 @@ class NotificationService {
   }
 
   Future<int> checkAndNotify() async {
-    try {
-      final dio = ApiClient().dio;
-      final res = await Future.wait([
-        dio.get('/auth/access-requests'),
-        dio.get('/approvals/pending'),
-        dio.get('/alerts'),
-        dio.get('/dispatches'),
-      ]);
-      final unlocks = (res[0].data as List?) ?? [];
-      final pending = res[1].data as Map<String, dynamic>? ?? {};
-      final totalPending = (pending['totalPending'] as int?) ?? 0;
-      final alerts = res[2].data as Map<String, dynamic>? ?? {};
-      final totalAlerts = ((alerts['fuelWithoutDispatch'] as List?)?.length ?? 0) +
-          ((alerts['partyMismatch'] as List?)?.length ?? 0) +
-          ((alerts['balesMismatch'] as List?)?.length ?? 0);
-      final dispatches = (res[3].data as List?) ?? [];
+    final dio = ApiClient().dio;
+    int unlocksCount = 0;
+    int totalPending = 0;
 
-      if (unlocks.isNotEmpty && unlocks.length != _lastUnlockCount) {
-        await showAlert(101, 'Manager Unlock Request', '${unlocks.length} manager(s) waiting for approval.');
+    try {
+      final r0 = await dio.get('/auth/access-requests');
+      final unlocks = (r0.data as List?) ?? [];
+      unlocksCount = unlocks.length;
+      if (unlocksCount > 0 && unlocksCount != _lastUnlockCount) {
+        final latest = unlocks.first as Map<String, dynamic>;
+        await showAlert(
+          101,
+          '🔐 Unlock Request: @${latest['username'] ?? 'manager'}',
+          '${latest['reason'] ?? 'Dashboard access requested'} ($unlocksCount pending)',
+        );
       }
+      _lastUnlockCount = unlocksCount;
+    } catch (_) {}
+
+    try {
+      final r1 = await dio.get('/approvals/pending');
+      final pending = r1.data as Map<String, dynamic>? ?? {};
+      totalPending = (pending['totalPending'] as int?) ?? 0;
       if (totalPending > 0 && totalPending != _lastPendingCount) {
         await showAlert(102, 'Pending Approvals', '$totalPending entry(s) awaiting admin approval.');
       }
-      if (_lastDispatchCount >= 0 && dispatches.length > _lastDispatchCount) {
-        await showAlert(103, 'New Dispatch Created', 'A new dispatch entry was recorded.');
-      }
-      if (_lastAlertCount >= 0 && totalAlerts > _lastAlertCount) {
-        await showAlert(104, 'New ERP Alert', 'Check Notifications & Alerts ($totalAlerts active).');
-      }
-      _lastUnlockCount = unlocks.length;
       _lastPendingCount = totalPending;
-      _lastDispatchCount = dispatches.length;
+    } catch (_) {}
+
+    try {
+      final r2 = await dio.get('/alerts');
+      final alerts = r2.data as Map<String, dynamic>? ?? {};
+      final totalAlerts = ((alerts['fuelWithoutDispatch'] as List?)?.length ?? 0) +
+          ((alerts['partyMismatch'] as List?)?.length ?? 0) +
+          ((alerts['balesMismatch'] as List?)?.length ?? 0);
+      if (_lastAlertCount >= 0 && totalAlerts > _lastAlertCount) {
+        final fNoD = (alerts['fuelWithoutDispatch'] as List?) ?? [];
+        final pMis = (alerts['partyMismatch'] as List?) ?? [];
+        final bMis = (alerts['balesMismatch'] as List?) ?? [];
+        String detail = '$totalAlerts active alert(s)';
+        if (fNoD.isNotEmpty) {
+          detail = 'Diesel without dispatch: ${fNoD.first['truck_no']} (₹${fNoD.first['amount']})';
+        } else if (pMis.isNotEmpty) {
+          detail = 'Party mismatch: Trip #${pMis.first['trip_no']} (${pMis.first['truck_no']})';
+        } else if (bMis.isNotEmpty) {
+          detail = 'Bales mismatch: Trip #${bMis.first['trip_no']} (${bMis.first['loaded_bales']} ≠ ${bMis.first['unloaded_bales']})';
+        }
+        await showAlert(104, '⚠️ ERP Alert ($totalAlerts)', detail);
+      }
       _lastAlertCount = totalAlerts;
-      return unlocks.length + totalPending;
-    } catch (_) {
-      return 0;
-    }
+    } catch (_) {}
+
+    try {
+      final r3 = await dio.get('/dispatches');
+      final dispatches = (r3.data as List?) ?? [];
+      if (_lastDispatchCount >= 0 && dispatches.length > _lastDispatchCount && dispatches.isNotEmpty) {
+        final d = dispatches.first as Map<String, dynamic>;
+        await showAlert(
+          103,
+          '🚛 New Dispatch: ${d['truck_no'] ?? 'Truck'}',
+          '${d['source_name'] ?? '-'} → ${d['destination'] ?? '-'} • ${d['bales'] ?? 0} bales',
+        );
+      }
+      _lastDispatchCount = dispatches.length;
+    } catch (_) {}
+
+    return unlocksCount + totalPending;
   }
 }
 
