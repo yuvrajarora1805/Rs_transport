@@ -13,6 +13,8 @@ class NotificationService {
   Timer? _pollTimer;
   int _lastUnlockCount = -1;
   int _lastPendingCount = -1;
+  int _lastDispatchCount = -1;
+  int _lastAlertCount = -1;
 
   void startPolling() {
     _pollTimer?.cancel();
@@ -63,18 +65,34 @@ class NotificationService {
       final res = await Future.wait([
         dio.get('/auth/access-requests'),
         dio.get('/approvals/pending'),
+        dio.get('/alerts'),
+        dio.get('/dispatches'),
       ]);
       final unlocks = (res[0].data as List?) ?? [];
       final pending = res[1].data as Map<String, dynamic>? ?? {};
       final totalPending = (pending['totalPending'] as int?) ?? 0;
+      final alerts = res[2].data as Map<String, dynamic>? ?? {};
+      final totalAlerts = ((alerts['fuelWithoutDispatch'] as List?)?.length ?? 0) +
+          ((alerts['partyMismatch'] as List?)?.length ?? 0) +
+          ((alerts['balesMismatch'] as List?)?.length ?? 0);
+      final dispatches = (res[3].data as List?) ?? [];
+
       if (unlocks.isNotEmpty && unlocks.length != _lastUnlockCount) {
         await showAlert(101, 'Manager Unlock Request', '${unlocks.length} manager(s) waiting for approval.');
       }
       if (totalPending > 0 && totalPending != _lastPendingCount) {
         await showAlert(102, 'Pending Approvals', '$totalPending entry(s) awaiting admin approval.');
       }
+      if (_lastDispatchCount >= 0 && dispatches.length > _lastDispatchCount) {
+        await showAlert(103, 'New Dispatch Created', 'A new dispatch entry was recorded.');
+      }
+      if (_lastAlertCount >= 0 && totalAlerts > _lastAlertCount) {
+        await showAlert(104, 'New ERP Alert', 'Check Notifications & Alerts ($totalAlerts active).');
+      }
       _lastUnlockCount = unlocks.length;
       _lastPendingCount = totalPending;
+      _lastDispatchCount = dispatches.length;
+      _lastAlertCount = totalAlerts;
       return unlocks.length + totalPending;
     } catch (_) {
       return 0;
