@@ -42,7 +42,7 @@ export class WhatsappService {
   async sendText(message: string, overridePhone?: string) {
     const baseUrl = (process.env.OPENWA_URL || 'https://wa.omvky.com').replace(/\/+$/, '');
     const apiKey = process.env.OPENWA_API_KEY || 'owa_k1_a5498d656d218c2cffa5ce4f9257c4b34fb7c1fe0dd73dde1364942f8f0e5d8b';
-    const sessionId = process.env.OPENWA_SESSION_ID || '7a413d7a-3edb-4468-bbf7-a20104184790';
+    const sessionId = process.env.OPENWA_SESSION_ID || '6be5a606-7325-4957-b858-44628d6c91be';
     let targets: string[] = [];
     if (overridePhone) {
       const digits = overridePhone.replace(/\D/g, '');

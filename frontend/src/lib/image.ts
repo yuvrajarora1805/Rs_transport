@@ -29,3 +29,4 @@ export function compressImage(file: File, maxDim = 1200, quality = 0.7): Promise
     reader.readAsDataURL(file);
   });
 }
+
