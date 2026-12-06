@@ -122,7 +122,7 @@ export function TripWeighbridgeSection({
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-2">
-            Attach Dharamkanta Weighbridge Slip (Photo)
+            Attach Dharamkanta Weighbridge Slip (Photo) *
           </label>
           {slipImage ? (
             <div className="relative inline-block border border-blue-200 rounded-xl p-1 bg-white">
