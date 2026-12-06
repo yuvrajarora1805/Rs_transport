@@ -175,6 +175,11 @@ export class FuelService {
     return res.rows;
   }
 
+  async linkTrip(id: string, tripId: string) {
+    await this.db.query('UPDATE fuel_transactions SET trip_id = ? WHERE id = ?', [tripId || null, id]);
+    return { success: true, id, tripId };
+  }
+
   async remove(id: string) {
     const fuel = await this.db.query('SELECT * FROM fuel_transactions WHERE id = ?', [id]);
     if (fuel.rows.length === 0) {

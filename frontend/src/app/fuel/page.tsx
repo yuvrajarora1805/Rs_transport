@@ -15,6 +15,21 @@ export default function FuelPage() {
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [linkTarget, setLinkTarget] = useState<any | null>(null);
+  const [trips, setTrips] = useState<any[]>([]);
+  const [selectedTripId, setSelectedTripId] = useState('');
+  const [linking, setLinking] = useState(false);
+
+  const openLinkModal = async (row: any) => {
+    setLinkTarget(row);
+    setSelectedTripId('');
+    try {
+      const res = await apiFetch<any[]>('/trips');
+      setTrips(res || []);
+    } catch {
+      setTrips([]);
+    }
+  };
 
   const loadFuel = async () => {
     try {
@@ -55,7 +70,26 @@ export default function FuelPage() {
       ),
     },
     { key: 'pumpName', header: 'Petrol Pump', render: (row) => row.pump_name || row.pump?.name },
-    { key: 'tripNo', header: 'Trip Ref', render: (row) => row.trip_no || row.trip?.tripNo || 'Unallocated' },
+    {
+      key: 'tripNo',
+      header: 'Trip Ref',
+      render: (row) => {
+        const ref = row.trip_no || row.trip?.tripNo;
+        if (ref) return <span className="font-semibold text-blue-600">{ref}</span>;
+        return (
+          <div className="flex items-center gap-2">
+            <span className="text-slate-400">Unallocated</span>
+            <button
+              type="button"
+              onClick={() => openLinkModal(row)}
+              className="text-[11px] font-semibold text-blue-600 hover:underline"
+            >
+              + Link Trip
+            </button>
+          </div>
+        );
+      },
+    },
     { key: 'litres', header: 'Litres', render: (row) => (row.litres ? `${Number(row.litres).toFixed(2)} L` : '-') },
     { key: 'rate', header: 'Rate (₹/L)', render: (row) => (row.rate ? `₹${Number(row.rate).toFixed(2)}` : '-') },
     {
@@ -142,6 +176,55 @@ export default function FuelPage() {
         message="Are you sure you want to delete this diesel slip record? This action will remove the debit from the pump statement."
         itemName={deleteTarget ? `${deleteTarget.truck_no || 'Truck'} • ${formatCurrency(Number(deleteTarget.amount))} (${deleteTarget.pump_name || 'Pump'})` : undefined}
       />
+
+      {/* Link Trip Modal */}
+      {linkTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+            <h4 className="font-bold text-slate-900 text-base">Link Fuel Slip to Trip</h4>
+            <p className="text-xs text-slate-500">
+              Truck: <b>{linkTarget.truck_no}</b> • Amount: <b>{formatCurrency(Number(linkTarget.amount))}</b>
+            </p>
+            <select
+              value={selectedTripId}
+              onChange={(e) => setSelectedTripId(e.target.value)}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            >
+              <option value="">-- Choose Trip --</option>
+              {trips
+                .sort((a, b) => (a.truck_no === linkTarget.truck_no ? -1 : b.truck_no === linkTarget.truck_no ? 1 : 0))
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    #{t.trip_no} • {t.truck_no} ({t.party_name || t.destination_name || 'Trip'})
+                  </option>
+                ))}
+            </select>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setLinkTarget(null)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+              <button
+                type="button"
+                disabled={!selectedTripId || linking}
+                onClick={async () => {
+                  setLinking(true);
+                  try {
+                    await apiFetch(`/fuel/${linkTarget.id}/link-trip`, {
+                      method: 'PATCH',
+                      body: JSON.stringify({ tripId: selectedTripId }),
+                    });
+                    setLinkTarget(null);
+                    await loadFuel();
+                  } finally {
+                    setLinking(false);
+                  }
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+              >
+                {linking ? 'Linking...' : 'Link to Trip'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Receipt Image Preview Modal */}
       {previewImage && (
