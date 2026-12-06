@@ -110,6 +110,18 @@ class ERPSidebar extends StatelessWidget {
                 _navTile(14, 'Reconcile Plant Pass', Icons.table_view_outlined, isRanbir),
                 const SizedBox(height: 12),
                 _sectionTitle('SYSTEM', isRanbir),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.verified_user_outlined, color: Colors.greenAccent, size: 19),
+                  title: const Text('Approvals', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApprovalsScreen())),
+                ),
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.notifications_outlined, color: Colors.amberAccent, size: 19),
+                  title: const Text('Notifications & Alerts', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                ),
                 _navTile(15, 'Excel Migration', Icons.cloud_upload_outlined, isRanbir),
               ],
             ),
