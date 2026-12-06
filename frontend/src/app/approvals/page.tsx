@@ -202,6 +202,16 @@ export default function ApprovalsPage() {
                     >
                       Approve & Unlock
                     </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await apiFetch(`/auth/access-requests/${reqItem.id}/reject`, { method: 'POST' });
+                        fetchData();
+                      }}
+                      className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg"
+                    >
+                      Reject
+                    </button>
                   </div>
                 </div>
               ))}

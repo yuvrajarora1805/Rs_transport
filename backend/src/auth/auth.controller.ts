@@ -89,6 +89,13 @@ export class AuthController {
     return this.authService.unlockManager(id, unlockUntilTime);
   }
 
+  @Post('access-requests/:id/reject')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  rejectAccessRequest(@Param('id') id: string) {
+    return this.authService.rejectAccessRequest(id);
+  }
+
   @Post('users/:id/lock')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')

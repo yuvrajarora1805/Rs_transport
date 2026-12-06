@@ -181,6 +181,11 @@ export class AuthService {
     return res.rows;
   }
 
+  async rejectAccessRequest(requestId: string) {
+    await this.db.query("UPDATE access_requests SET status = 'REJECTED' WHERE id = ?", [requestId]);
+    return { success: true };
+  }
+
   async unlockManager(requestId: string, unlockUntilTime?: string) {
     const reqRes = await this.db.query('SELECT user_id FROM access_requests WHERE id = ?', [requestId]);
     const userId = (reqRes.rows[0] as any)?.user_id;
