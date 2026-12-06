@@ -436,40 +436,5 @@ export class MailService implements OnModuleInit {
       this.logger.warn(`Fuel without dispatch alert failed: ${err.message}`);
     }
   }
-
-  async sendFuelWithoutDispatchAlert(data: { truckNo: string; litres?: number | null; amount: number; date: string }) {
-    try {
-      const to = await this.getRecipients();
-      const html = `
-        <div style="font-family:'Segoe UI',Arial,sans-serif;background:#fff1f2;padding:24px;">
-          <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:2px solid #fda4af;">
-            <div style="background:#be123c;color:#ffffff;padding:18px 24px;">
-              <h2 style="margin:0;font-size:18px;">⚠️ Diesel Without Dispatch Alert — ${data.truckNo}</h2>
-              <p style="margin:4px 0 0;font-size:12px;color:#ffe4e6;">Fuel issued without an active dispatch</p>
-            </div>
-            <div style="padding:20px 24px;">
-              <table style="width:100%;border-collapse:collapse;font-size:14px;">
-                <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Truck No</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;font-weight:bold;color:#be123c;">${data.truckNo}</td></tr>
-                <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Date</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;">${data.date}</td></tr>
-                <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Litres</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;">${data.litres || '-'} L</td></tr>
-                <tr><td style="padding:8px;color:#64748b;">Amount</td><td style="padding:8px;font-weight:bold;color:#be123c;">₹${data.amount}</td></tr>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-      await this.createTransport().sendMail({
-        from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
-        to,
-        subject: `⚠️ Diesel Without Dispatch: ${data.truckNo} (₹${data.amount})`,
-        html,
-      });
-      await this.whatsappService.sendText(
-        `⚠️ *Diesel Without Dispatch Alert*\nTruck: *${data.truckNo}*\nAmount: *₹${data.amount}*\nLitres: ${data.litres || '-'} L\nDate: ${data.date}\nNo active dispatch found for this truck.`,
-      );
-    } catch (err: any) {
-      this.logger.warn(`Fuel without dispatch alert failed: ${err.message}`);
-    }
-  }
 }
 
