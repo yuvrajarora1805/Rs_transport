@@ -164,6 +164,16 @@ export class MailService implements OnModuleInit {
       subject: `RS Transport EOD Summary & Alerts — ${targetDate}`,
       html,
     });
+
+    const breakdownText = dispatchBreakdown.rows.length > 0
+      ? '\n\n*Dispatches Breakdown:*\n' + dispatchBreakdown.rows
+          .map((r: any) => `• ${r.source_name} → ${r.destination}: ${r.truck_count || 0} trucks, ${r.total_bales || 0} bales`)
+          .join('\n')
+      : '';
+    await this.whatsappService.sendText(
+      `📊 *RS Transport EOD Summary (${targetDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}${breakdownText}`,
+    );
+
     return { success: true, to: recipients, date: targetDate };
   }
 
