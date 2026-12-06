@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '../../../components/layout/Header';
 import { apiFetch, formatDate } from '../../../lib/api';
+import { compressImage } from '../../../lib/image';
 import { Truck, Pump } from '../../../types';
 import { Send, AlertCircle, ArrowRight } from 'lucide-react';
 import { TruckSelect } from '../../../components/ui/TruckSelect';
