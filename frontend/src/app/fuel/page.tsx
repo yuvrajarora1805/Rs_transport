@@ -18,11 +18,13 @@ export default function FuelPage() {
   const [linkTarget, setLinkTarget] = useState<any | null>(null);
   const [trips, setTrips] = useState<any[]>([]);
   const [selectedTripId, setSelectedTripId] = useState('');
+  const [tripSearch, setTripSearch] = useState('');
   const [linking, setLinking] = useState(false);
 
   const openLinkModal = async (row: any) => {
     setLinkTarget(row);
     setSelectedTripId('');
+    setTripSearch('');
     try {
       const res = await apiFetch<any[]>('/trips');
       setTrips(res || []);
@@ -185,6 +187,13 @@ export default function FuelPage() {
             <p className="text-xs text-slate-500">
               Truck: <b>{linkTarget.truck_no}</b> • Amount: <b>{formatCurrency(Number(linkTarget.amount))}</b>
             </p>
+            <input
+              type="text"
+              placeholder="Search trip number, truck, or party..."
+              value={tripSearch}
+              onChange={(e) => setTripSearch(e.target.value)}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            />
             <select
               value={selectedTripId}
               onChange={(e) => setSelectedTripId(e.target.value)}
@@ -192,6 +201,15 @@ export default function FuelPage() {
             >
               <option value="">-- Choose Trip --</option>
               {trips
+                .filter((t) => {
+                  if (!tripSearch.trim()) return true;
+                  const q = tripSearch.toLowerCase();
+                  return (
+                    String(t.trip_no || '').toLowerCase().includes(q) ||
+                    String(t.truck_no || '').toLowerCase().includes(q) ||
+                    String(t.party_name || '').toLowerCase().includes(q)
+                  );
+                })
                 .sort((a, b) => (a.truck_no === linkTarget.truck_no ? -1 : b.truck_no === linkTarget.truck_no ? 1 : 0))
                 .map((t) => (
                   <option key={t.id} value={t.id}>
