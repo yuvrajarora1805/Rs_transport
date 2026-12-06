@@ -5,23 +5,29 @@ import { Header } from '../../../components/layout/Header';
 import { DataTable, Column } from '../../../components/ui/DataTable';
 import { apiFetch, formatCurrency } from '../../../lib/api';
 import { Pump } from '../../../types';
+import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PumpsMasterPage() {
   const [pumps, setPumps] = useState<Pump[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newOpening, setNewOpening] = useState('0');
+  const [saving, setSaving] = useState(false);
+
+  const loadPumps = async () => {
+    try {
+      const res = await apiFetch<Pump[]>('/masters/pumps');
+      setPumps(res || []);
+    } catch (err) {
+      console.warn('Notice while loading pumps:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    async function loadPumps() {
-      try {
-        const res = await apiFetch<Pump[]>('/masters/pumps');
-        setPumps(res || []);
-      } catch (err) {
-        console.warn('Notice while loading pumps:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
     loadPumps();
   }, []);
 
