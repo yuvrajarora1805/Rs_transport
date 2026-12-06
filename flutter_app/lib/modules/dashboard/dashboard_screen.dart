@@ -3,6 +3,9 @@ import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../context/company_context.dart';
 import '../../components/layout/erp_header.dart';
+import '../../core/services/notification_service.dart';
+import '../../features/approvals/approvals_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final Function(int) onNavigate;
@@ -22,6 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDashboard();
+    NotificationService().initAndRequestPermission().then((_) => NotificationService().checkAndNotify());
     CompanyState().addListener(_onCompanyChange);
   }
 
@@ -65,12 +69,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: 'Transport ERP Dashboard',
           subtitle: 'Complete Operational & Financial Overview',
           actions: isMobile
-              ? IconButton(
-                  icon: const Icon(Icons.add_circle, color: AppColors.primary, size: 24),
-                  tooltip: 'New Dispatch',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                  onPressed: () => widget.onNavigate(1),
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_outlined, color: AppColors.primary, size: 22),
+                      tooltip: 'Alerts & Notifications',
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.verified_user_outlined, color: Colors.green, size: 22),
+                      tooltip: 'Approvals',
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApprovalsScreen())),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add_circle, color: AppColors.primary, size: 24),
+                      tooltip: 'New Dispatch',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      onPressed: () => widget.onNavigate(1),
+                    ),
+                  ],
                 )
               : Row(
                   mainAxisSize: MainAxisSize.min,
