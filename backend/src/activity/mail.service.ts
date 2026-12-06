@@ -264,11 +264,12 @@ export class MailService implements OnModuleInit {
   async sendUnlockRequestEmail(username: string, reason?: string) {
     try {
       const to = await this.getRecipients();
+      const appUrl = (process.env.FRONTEND_URL || 'https://rs.omvky.com').replace(/\/+$/, '');
       await this.createTransport().sendMail({
         from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
         to,
         subject: `Manager Unlock Request: @${username}`,
-        html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:16px;"><h3>Manager Access Unlock Request</h3><p>Manager <b>@${username}</b> requested dashboard access.</p><p><b>Reason:</b> ${reason || 'Outside office hours'}</p></div>`,
+        html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:16px;"><h3>Manager Access Unlock Request</h3><p>Manager <b>@${username}</b> requested dashboard access.</p><p><b>Reason:</b> ${reason || 'Outside office hours'}</p><p style="margin-top:16px;"><a href="${appUrl}/approvals" style="display:inline-block;padding:10px 18px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Review & Approve Request →</a></p></div>`,
       });
     } catch (err: any) {
       this.logger.warn(`Unlock request email failed: ${err.message}`);
@@ -417,6 +418,7 @@ export class MailService implements OnModuleInit {
                 <tr><td style="padding:8px;border-bottom:1px solid #ffe4e6;color:#64748b;">Litres</td><td style="padding:8px;border-bottom:1px solid #ffe4e6;">${data.litres || '-'} L</td></tr>
                 <tr><td style="padding:8px;color:#64748b;">Amount</td><td style="padding:8px;font-weight:bold;color:#be123c;">₹${data.amount}</td></tr>
               </table>
+              <p style="margin-top:16px;"><a href="${(process.env.FRONTEND_URL || 'https://rs.omvky.com').replace(/\/+$/, '')}/approvals" style="display:inline-block;padding:10px 18px;background:#be123c;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">View in Approvals & Alerts →</a></p>
             </div>
           </div>
         </div>
