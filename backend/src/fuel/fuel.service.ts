@@ -1,12 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DbService } from '../db/db.service';
+import { MailService } from '../activity/mail.service';
 import { CreateFuelDto } from './dto/create-fuel.dto';
 import Decimal from 'decimal.js';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class FuelService {
-  constructor(private db: DbService) {}
+  constructor(
+    private db: DbService,
+    private mailService: MailService,
+  ) {}
 
   async create(dto: CreateFuelDto) {
     const pumpCheck = await this.db.query('SELECT opening_balance FROM pumps WHERE id = ?', [dto.pumpId]);
@@ -119,6 +123,23 @@ export class FuelService {
 
       return { id: fuelId, truck_no: truckNo, amount: fuelAmount.toNumber() };
     });
+
+    if (!dto.tripId) {
+      const dispCheck = await this.db.query(
+        `SELECT id FROM dispatches WHERE truck_id = ? AND is_cancelled = false AND ABS(DATEDIFF(DATE(date), DATE(?))) <= 2 LIMIT 1`,
+        [dto.truckId, dto.date],
+      );
+      if (dispCheck.rows.length === 0) {
+        this.mailService.sendFuelWithoutDispatchAlert({
+          truckNo,
+          litres: dto.litres,
+          amount: fuelAmount.toNumber(),
+          date: dto.date,
+        });
+      }
+    }
+
+    return { id: fuelId, truck_no: truckNo, amount: fuelAmount.toNumber() };
   }
 
   async findAll(truckId?: string, pumpId?: string, user?: any) {
