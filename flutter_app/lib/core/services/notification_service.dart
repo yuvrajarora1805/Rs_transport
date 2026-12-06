@@ -39,6 +39,7 @@ class NotificationService {
       ),
     );
     await Permission.notification.request();
+    await Permission.ignoreBatteryOptimizations.request();
     _initialized = true;
   }
 
