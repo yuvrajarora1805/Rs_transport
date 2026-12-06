@@ -25,7 +25,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadDashboard();
-    NotificationService().initAndRequestPermission().then((_) => NotificationService().checkAndNotify());
+    NotificationService().initAndRequestPermission().then((_) {
+      NotificationService().checkAndNotify();
+      NotificationService().startPolling();
+    });
     CompanyState().addListener(_onCompanyChange);
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../api/api_client.dart';
@@ -9,6 +10,19 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  Timer? _pollTimer;
+  int _lastUnlockCount = -1;
+  int _lastPendingCount = -1;
+
+  void startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) => checkAndNotify());
+  }
+
+  void stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
 
   Future<void> initAndRequestPermission() async {
     if (_initialized) return;
@@ -42,12 +56,14 @@ class NotificationService {
       final unlocks = (res[0].data as List?) ?? [];
       final pending = res[1].data as Map<String, dynamic>? ?? {};
       final totalPending = (pending['totalPending'] as int?) ?? 0;
-      if (unlocks.isNotEmpty) {
+      if (unlocks.isNotEmpty && unlocks.length != _lastUnlockCount) {
         await showAlert(101, 'Manager Unlock Request', '${unlocks.length} manager(s) waiting for approval.');
       }
-      if (totalPending > 0) {
+      if (totalPending > 0 && totalPending != _lastPendingCount) {
         await showAlert(102, 'Pending Approvals', '$totalPending entry(s) awaiting admin approval.');
       }
+      _lastUnlockCount = unlocks.length;
+      _lastPendingCount = totalPending;
       return unlocks.length + totalPending;
     } catch (_) {
       return 0;
