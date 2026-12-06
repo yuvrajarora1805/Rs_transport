@@ -111,10 +111,11 @@ export function TripWeighbridgeSection({
           <input
             type="number"
             step="0.01"
+            max="9999"
             required
             placeholder="e.g. 1600"
             value={ratePerUnit}
-            onChange={(e) => onRateChange(e.target.value)}
+            onChange={(e) => onRateChange(e.target.value.slice(0, 4))}
             className="w-full h-11 px-4 text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 font-bold text-slate-900 bg-white"
           />
         </div>
