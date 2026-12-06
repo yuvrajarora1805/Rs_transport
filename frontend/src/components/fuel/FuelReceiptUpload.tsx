@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useCallback } from 'react';
+import { compressImage } from '../../lib/image';
 import { Upload, X, Clipboard } from 'lucide-react';
 
 interface FuelReceiptUploadProps {
@@ -19,11 +20,9 @@ export function FuelReceiptUpload({
   const processImageFile = useCallback((file: File) => {
     if (!file.type.startsWith('image/')) return;
     if (file.size > 5 * 1024 * 1024) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (onImagePasted) onImagePasted(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    compressImage(file).then((dataUrl) => {
+      if (onImagePasted) onImagePasted(dataUrl);
+    }).catch(() => {});
   }, [onImagePasted]);
 
   useEffect(() => {

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '../../../components/layout/Header';
 import { apiFetch } from '../../../lib/api';
+import { compressImage } from '../../../lib/image';
 import { Truck, Source, Destination } from '../../../types';
 import { useCompany } from '../../../context/CompanyContext';
 import { Send, AlertCircle } from 'lucide-react';
@@ -63,9 +64,7 @@ export default function NewDispatchPage() {
   const handleImageFile = (file?: File, cb?: (img: string) => void) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) return setError('Slip image must be under 5MB');
-    const reader = new FileReader();
-    reader.onloadend = () => cb?.(reader.result as string);
-    reader.readAsDataURL(file);
+    compressImage(file).then((dataUrl) => cb?.(dataUrl)).catch(() => {});
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {

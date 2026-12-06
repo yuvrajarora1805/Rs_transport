@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { compressImage } from '../../lib/image';
 import { Upload, X, FileText, Clipboard, Check } from 'lucide-react';
 
 interface SettlementSlipUploadProps {
@@ -28,16 +29,13 @@ export function SettlementSlipUpload({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
+    compressImage(file).then((base64) => {
       if (onImagePasted) {
         onImagePasted(base64);
       }
       setPasteNotice('Image pasted from clipboard!');
       setTimeout(() => setPasteNotice(null), 3000);
-    };
-    reader.readAsDataURL(file);
+    }).catch(() => {});
   }, [onImagePasted]);
 
   // Global Ctrl + V Paste Listener

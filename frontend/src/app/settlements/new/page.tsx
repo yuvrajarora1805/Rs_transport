@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '../../../components/layout/Header';
 import { apiFetch, formatCurrency } from '../../../lib/api';
+import { compressImage } from '../../../lib/image';
 import { Trip } from '../../../types';
 import { Send, AlertCircle } from 'lucide-react';
 import { SettlementSlipUpload } from '../../../components/settlements/SettlementSlipUpload';
@@ -81,9 +82,7 @@ function SettlementForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) return setError('Slip image must be smaller than 5MB');
-    const reader = new FileReader();
-    reader.onloadend = () => setForm((f) => ({ ...f, slipImage: reader.result as string }));
-    reader.readAsDataURL(file);
+    compressImage(file).then((dataUrl) => setForm((f) => ({ ...f, slipImage: dataUrl }))).catch(() => {});
   };
 
   const rawGross = selectedTrip ? Number(selectedTrip.grossFreight ?? (selectedTrip as any).gross_freight ?? 0) : 0;

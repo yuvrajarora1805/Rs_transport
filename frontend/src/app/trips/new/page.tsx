@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Header } from '../../../components/layout/Header';
 import { apiFetch } from '../../../lib/api';
+import { compressImage } from '../../../lib/image';
 import { Truck, Destination, Party, Transporter } from '../../../types';
 import { TruckSelect } from '../../../components/ui/TruckSelect';
 import { useCompany } from '../../../context/CompanyContext';
@@ -109,18 +110,14 @@ function TripForm() {
   const handleMultiImage = (id: string, file?: File) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) return setError('Slip image must be under 5MB');
-    const reader = new FileReader();
-    reader.onloadend = () => handleMultiRowChange(id, 'slipImage', reader.result as string);
-    reader.readAsDataURL(file);
+    compressImage(file).then((dataUrl) => handleMultiRowChange(id, 'slipImage', dataUrl)).catch(() => {});
   };
 
   const handleSingleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) return setError('Slip image must be under 5MB');
-    const reader = new FileReader();
-    reader.onloadend = () => setSingleTruck((s) => ({ ...s, slipImage: reader.result as string }));
-    reader.readAsDataURL(file);
+    compressImage(file).then((dataUrl) => setSingleTruck((s) => ({ ...s, slipImage: dataUrl }))).catch(() => {});
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
