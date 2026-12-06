@@ -28,6 +28,16 @@ class NotificationService {
     if (_initialized) return;
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     await _plugin.initialize(const InitializationSettings(android: androidInit));
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestNotificationsPermission();
+    await androidPlugin?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'rs_erp_approvals',
+        'Approvals & Alerts',
+        description: 'Manager unlock requests and ERP alerts',
+        importance: Importance.high,
+      ),
+    );
     await Permission.notification.request();
     _initialized = true;
   }
