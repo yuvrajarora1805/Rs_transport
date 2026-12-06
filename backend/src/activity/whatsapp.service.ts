@@ -41,8 +41,8 @@ export class WhatsappService {
 
   async sendText(message: string, overridePhone?: string) {
     const baseUrl = (process.env.OPENWA_URL || 'https://wa.omvky.com').replace(/\/+$/, '');
-    const apiKey = process.env.OPENWA_API_KEY || 'owa_k1_a5498d656d218c2cffa5ce4f9257c4b34fb7c1fe0dd73dde1364942f8f0e5d8b';
-    const sessionId = process.env.OPENWA_SESSION_ID || '6be5a606-7325-4957-b858-44628d6c91be';
+    const apiKey = process.env.OPENWA_API_KEY || 'owa_k1_c201b7bc4b4ec870978e4af2aa7c58bdd41347255a353372f70bcc5ff3cb95a9';
+    const sessionId = process.env.OPENWA_SESSION_ID || '58863788-abf1-4215-8613-72749ddb5da8';
     let targets: string[] = [];
     if (overridePhone) {
       const digits = overridePhone.replace(/\D/g, '');
