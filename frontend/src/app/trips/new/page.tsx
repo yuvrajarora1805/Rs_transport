@@ -123,6 +123,8 @@ function TripForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!commonForm.destinationId || !commonForm.partyId) return setError('Please select Destination and Party');
+    if (!isMultiMode && !singleTruck.slipImage) return setError('Please upload the Dharamkanta Weighbridge Slip photo');
+    if (isMultiMode && multiRows.some((r) => r.truckId && !r.slipImage)) return setError('Please upload the Weighbridge Slip photo for all selected trucks');
     setLoading(true);
     setError(null);
     try {
