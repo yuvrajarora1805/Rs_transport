@@ -166,7 +166,11 @@ export class AuthService {
       [id, user.id, user.username, reason || 'Outside office hours access request', 'PENDING'],
     );
     await this.activityService.logAction(user, 'ACCESS_REQUEST', 'auth', id, 'Requested outside-hours dashboard unlock');
-    this.mailService.sendUnlockRequestEmail(user.username, reason);
+    const approvalToken = this.jwtService.sign(
+      { purpose: 'unlock-approval', requestId: id },
+      { expiresIn: '24h' },
+    );
+    this.mailService.sendUnlockRequestEmail(user.username, reason, approvalToken);
     return { success: true, id };
   }
 
@@ -184,6 +188,37 @@ export class AuthService {
   async rejectAccessRequest(requestId: string) {
     await this.db.query("UPDATE access_requests SET status = 'REJECTED' WHERE id = ?", [requestId]);
     return { success: true };
+  }
+
+  async getUnlockLinkInfo(token: string) {
+    let payload: any;
+    try {
+      payload = this.jwtService.verify(token);
+    } catch {
+      throw new UnauthorizedException('Approval link is invalid or expired');
+    }
+    if (payload?.purpose !== 'unlock-approval' || !payload?.requestId) {
+      throw new UnauthorizedException('Invalid approval token');
+    }
+    const res = await this.db.query(
+      `SELECT ar.id, ar.username, ar.reason, ar.status, ar.created_at,
+              COALESCE(u.access_start, '09:00') AS access_start,
+              COALESCE(u.access_end, '19:00') AS access_end
+       FROM access_requests ar
+       LEFT JOIN users u ON ar.user_id = u.id
+       WHERE ar.id = ?`,
+      [payload.requestId],
+    );
+    if (res.rows.length === 0) throw new UnauthorizedException('Request not found');
+    return res.rows[0];
+  }
+
+  async actOnUnlockLink(token: string, action: 'APPROVE' | 'REJECT', unlockUntilTime?: string) {
+    const info = await this.getUnlockLinkInfo(token);
+    if (action === 'REJECT') {
+      return this.rejectAccessRequest(info.id);
+    }
+    return this.unlockManager(info.id, unlockUntilTime || info.access_end);
   }
 
   async unlockManager(requestId: string, unlockUntilTime?: string) {

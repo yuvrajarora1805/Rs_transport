@@ -282,18 +282,19 @@ export class MailService implements OnModuleInit {
     }
   }
 
-  async sendUnlockRequestEmail(username: string, reason?: string) {
+  async sendUnlockRequestEmail(username: string, reason?: string, approvalToken?: string) {
     try {
       const to = await this.getRecipients();
       const appUrl = (process.env.FRONTEND_URL || 'https://rs.omvky.com').replace(/\/+$/, '');
+      const link = approvalToken ? `${appUrl}/approve-unlock?token=${approvalToken}` : `${appUrl}/approvals`;
       await this.createTransport().sendMail({
         from: `"RS Transport ERP" <${process.env.SMTP_USER || 'rs@omvky.com'}>`,
         to,
         subject: `Manager Unlock Request: @${username}`,
-        html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:16px;"><h3>Manager Access Unlock Request</h3><p>Manager <b>@${username}</b> requested dashboard access.</p><p><b>Reason:</b> ${reason || 'Outside office hours'}</p><p style="margin-top:16px;"><a href="${appUrl}/approvals" style="display:inline-block;padding:10px 18px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Review & Approve Request →</a></p></div>`,
+        html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:16px;"><h3>Manager Access Unlock Request</h3><p>Manager <b>@${username}</b> requested dashboard access.</p><p><b>Reason:</b> ${reason || 'Outside office hours'}</p><p style="margin-top:16px;"><a href="${link}" style="display:inline-block;padding:10px 18px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Review & Approve Request →</a></p></div>`,
       });
       await this.whatsappService.sendText(
-        `🔐 *Manager Unlock Request*\nUser: *@${username}*\nReason: ${reason || 'Outside office hours'}\nApprove here: ${appUrl}/approvals`,
+        `🔐 *Manager Unlock Request*\nUser: *@${username}*\nReason: ${reason || 'Outside office hours'}\nApprove here: ${link}`,
       );
     } catch (err: any) {
       this.logger.warn(`Unlock request email failed: ${err.message}`);

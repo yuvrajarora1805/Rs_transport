@@ -96,6 +96,19 @@ export class AuthController {
     return this.authService.rejectAccessRequest(id);
   }
 
+  @Get('unlock-link/:token')
+  getUnlockLinkInfo(@Param('token') token: string) {
+    return this.authService.getUnlockLinkInfo(token);
+  }
+
+  @Post('unlock-link/:token')
+  actOnUnlockLink(
+    @Param('token') token: string,
+    @Body() body: { action: 'APPROVE' | 'REJECT'; unlockUntilTime?: string },
+  ) {
+    return this.authService.actOnUnlockLink(token, body.action, body.unlockUntilTime);
+  }
+
   @Post('users/:id/lock')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
