@@ -97,6 +97,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_outlined, color: AppColors.primary, size: 22),
+                      tooltip: 'Alerts & Notifications',
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.verified_user_outlined, color: Colors.green, size: 22),
+                      tooltip: 'Approvals',
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ApprovalsScreen())),
+                    ),
+                    const SizedBox(width: 4),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
