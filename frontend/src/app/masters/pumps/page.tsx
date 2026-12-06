@@ -85,7 +85,16 @@ export default function PumpsMasterPage() {
     <div className="pb-12">
       <Header
         title="Petrol Pump Accounts"
-        subtitle="14 Pump Ledgers, Fuel Debits & Disbursed Payments"
+        subtitle="Pump Ledgers, Fuel Debits & Disbursed Payments"
+        actions={
+          <button
+            type="button"
+            onClick={() => { setNewName(''); setNewOpening('0'); setShowAdd(true); }}
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-xs"
+          >
+            <PlusCircle size={14} /> Add Pump
+          </button>
+        }
       />
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full">
@@ -97,6 +106,61 @@ export default function PumpsMasterPage() {
           emptyMessage="No petrol pumps registered"
         />
       </div>
+
+      {showAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-bold text-slate-900 text-base">Add Petrol Pump</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Pump Name *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. AMIYA HP KKP"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value.toUpperCase())}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Opening Balance (₹)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={newOpening}
+                  onChange={(e) => setNewOpening(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+              <button
+                type="button"
+                disabled={!newName.trim() || saving}
+                onClick={async () => {
+                  setSaving(true);
+                  try {
+                    await apiFetch('/masters/pumps', {
+                      method: 'POST',
+                      body: JSON.stringify({ name: newName.trim(), openingBalance: Number(newOpening || 0) }),
+                    });
+                    setShowAdd(false);
+                    await loadPumps();
+                  } catch (err: any) {
+                    alert(err.message || 'Failed to add pump');
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+              >
+                {saving ? 'Saving...' : 'Add Pump'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
