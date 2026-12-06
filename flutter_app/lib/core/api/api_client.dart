@@ -6,7 +6,7 @@ class ApiClient {
   factory ApiClient() => _instance;
 
   late final Dio dio;
-  String _baseUrl = 'https://rs.omvky.com/api';
+  String _baseUrl = 'https://rs.omvky.com/api/backend';
 
   ApiClient._internal() {
     dio = Dio(
