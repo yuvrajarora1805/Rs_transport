@@ -6,7 +6,7 @@ import { Header } from '../../../components/layout/Header';
 import { apiFetch, formatDate } from '../../../lib/api';
 import { compressImage } from '../../../lib/image';
 import { Truck, Pump } from '../../../types';
-import { Send, AlertCircle, ArrowRight } from 'lucide-react';
+import { Send, AlertCircle, ArrowRight, Plus } from 'lucide-react';
 import { TruckSelect } from '../../../components/ui/TruckSelect';
 import { FuelImpactSidebar } from '../../../components/fuel/FuelImpactSidebar';
 import { FuelReceiptUpload } from '../../../components/fuel/FuelReceiptUpload';
@@ -23,6 +23,10 @@ function NewFuelForm() {
   const [linkedTrip, setLinkedTrip] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAddTruck, setShowAddTruck] = useState(false);
+  const [newTruckNo, setNewTruckNo] = useState('');
+  const [newTruckOwner, setNewTruckOwner] = useState('');
+  const [addingTruck, setAddingTruck] = useState(false);
 
   const [form, setForm] = useState({
     date: '',
@@ -114,7 +118,16 @@ function NewFuelForm() {
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-800 mb-2">Select Truck *</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-bold text-slate-800">Select Truck *</label>
+                  <button
+                    type="button"
+                    onClick={() => { setNewTruckNo(''); setNewTruckOwner(''); setShowAddTruck(true); }}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800"
+                  >
+                    <Plus size={14} /> Add Truck
+                  </button>
+                </div>
                 {linkedTrip && (
                   <div className="mb-3 p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs space-y-1">
                     <div className="flex items-center justify-between font-bold text-blue-900">
@@ -159,6 +172,56 @@ function NewFuelForm() {
           <FuelImpactSidebar selectedPump={pumps.find((p) => p.id === form.pumpId)} selectedTruck={trucks.find((t) => t.id === form.truckId)} amount={form.amount} />
         </div>
       </div>
+
+      {showAddTruck && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-bold text-slate-900 text-base">Quick Add Truck</h3>
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="Truck No (e.g. RJ07GF3774) *"
+                value={newTruckNo}
+                onChange={(e) => setNewTruckNo(e.target.value.toUpperCase())}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm uppercase"
+              />
+              <input
+                type="text"
+                placeholder="Owner Name (optional)"
+                value={newTruckOwner}
+                onChange={(e) => setNewTruckOwner(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowAddTruck(false)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+              <button
+                type="button"
+                disabled={!newTruckNo.trim() || addingTruck}
+                onClick={async () => {
+                  setAddingTruck(true);
+                  try {
+                    const created = await apiFetch<Truck>('/masters/trucks', {
+                      method: 'POST',
+                      body: JSON.stringify({ truckNo: newTruckNo.trim(), ownerName: newTruckOwner.trim() || undefined }),
+                    });
+                    setTrucks((p) => [created, ...p]);
+                    setForm((f) => ({ ...f, truckId: created.id }));
+                    setShowAddTruck(false);
+                  } catch (err: any) {
+                    alert(err.message || 'Failed to add truck');
+                  } finally {
+                    setAddingTruck(false);
+                  }
+                }}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+              >
+                {addingTruck ? 'Adding...' : 'Add Truck'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
