@@ -68,7 +68,10 @@ export function DataTable<T extends Record<string, any>>({
         } else {
           const matched = Object.entries(item).some(([k, v]) => {
             if (k === 'slip_image' || k === 'slipImage') return false;
-            if (v === null || v === undefined || typeof v === 'object') return false;
+            if (v === null || v === undefined) return false;
+            if (typeof v === 'object') {
+              return JSON.stringify(v).toLowerCase().includes(q);
+            }
             return String(v).toLowerCase().includes(q);
           });
           if (!matched) return false;
