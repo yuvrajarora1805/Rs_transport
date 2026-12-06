@@ -191,13 +191,14 @@ function TripForm() {
                   />
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="block text-sm font-bold text-slate-800">Unloaded Bales (गांठ)</label>
+                      <label className="block text-sm font-bold text-slate-800">Unloaded Bales (गांठ) *</label>
                       {loadedBales !== null && (
                         <span className="text-xs font-semibold text-slate-500">Loaded in Dispatch: <b className="text-slate-800">{loadedBales}</b></span>
                       )}
                     </div>
                     <input
                       type="number"
+                      required
                       min="0"
                       placeholder="Enter unloaded bales count..."
                       value={singleTruck.unloadedBales}

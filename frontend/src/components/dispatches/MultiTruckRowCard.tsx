@@ -67,6 +67,8 @@ export function MultiTruckRowCard({
           <label className="block text-[11px] font-bold text-slate-700 mb-1">Bales</label>
           <input
             type="number"
+            required
+            min="1"
             placeholder="e.g. 35"
             value={row.bales}
             onChange={(e) => onChange('bales', e.target.value)}
