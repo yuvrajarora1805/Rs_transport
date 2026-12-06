@@ -292,6 +292,9 @@ export class MailService implements OnModuleInit {
         subject: `Manager Unlock Request: @${username}`,
         html: `<div style="font-family:Segoe UI,Arial,sans-serif;padding:16px;"><h3>Manager Access Unlock Request</h3><p>Manager <b>@${username}</b> requested dashboard access.</p><p><b>Reason:</b> ${reason || 'Outside office hours'}</p><p style="margin-top:16px;"><a href="${appUrl}/approvals" style="display:inline-block;padding:10px 18px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">Review & Approve Request →</a></p></div>`,
       });
+      await this.whatsappService.sendText(
+        `🔐 *Manager Unlock Request*\nUser: *@${username}*\nReason: ${reason || 'Outside office hours'}\nApprove here: ${appUrl}/approvals`,
+      );
     } catch (err: any) {
       this.logger.warn(`Unlock request email failed: ${err.message}`);
     }
@@ -451,7 +454,7 @@ export class MailService implements OnModuleInit {
         html,
       });
       await this.whatsappService.sendText(
-        `⚠️ *Diesel Without Dispatch Alert*\nTruck: *${data.truckNo}*\nAmount: *₹${data.amount}*\nLitres: ${data.litres || '-'} L\nDate: ${data.date}\nNo active dispatch found for this truck.`,
+        `⚠️ *Diesel Without Dispatch Alert*\nTruck: *${data.truckNo}*\nAmount: *₹${data.amount}*\nLitres: ${data.litres || '-'} L\nDate: ${data.date}\nNo active dispatch found.\nReview: ${(process.env.FRONTEND_URL || 'https://rs.omvky.com').replace(/\/+$/, '')}/approvals`,
       );
     } catch (err: any) {
       this.logger.warn(`Fuel without dispatch alert failed: ${err.message}`);
