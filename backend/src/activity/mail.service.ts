@@ -204,6 +204,15 @@ export class MailService implements OnModuleInit {
       `📊 *RS Transport EOD Summary (${displayDate})*\nDispatches: ${dRow.total_dispatches || 0} (${dRow.total_trucks || 0} trucks)\nTrips: ${tRow.total_trips || 0} (${tRow.parties_done || 0} parties)\nPayments Resolved: ₹${pRow.payments_resolved || 0}\nPending Payments: ₹${sRow.pending_amount || 0}`,
     );
 
+    const stationGroups: Record<string, { trucks: number; bales: number; weight: number }> = {};
+    for (const r of dispatchBreakdown.rows as any[]) {
+      const st = r.destination || 'Other';
+      if (!stationGroups[st]) stationGroups[st] = { trucks: 0, bales: 0, weight: 0 };
+      stationGroups[st].trucks += Number(r.truck_count || 0);
+      stationGroups[st].bales += Number(r.total_bales || 0);
+      stationGroups[st].weight += Number(r.total_weight_mt || 0);
+    }
+
     for (const [partyName, g] of Object.entries(partyGroups)) {
       const till = tillDateMap[partyName] || { bales: g.bales, weight: g.weight };
       const destLines = g.destinations.map((d) => `${d.name}: ${String(d.trucks).padStart(2, '0')}`).join('\n');
@@ -219,6 +228,14 @@ export class MailService implements OnModuleInit {
         `Total weight till date :- ${till.weight.toFixed(3)} MT`,
       ].join('\n');
       await this.whatsappService.sendText(msg);
+    }
+
+    const stationEntries = Object.entries(stationGroups);
+    if (stationEntries.length > 0) {
+      const stationLines = stationEntries
+        .map(([st, s]) => `• *${st}*: ${s.trucks} trucks | ${s.bales} bales | ${s.weight.toFixed(3)} MT`)
+        .join('\n');
+      await this.whatsappService.sendText(`📍 *Station-wise Summary (${displayDate})*\n${stationLines}`);
     }
 
     return { success: true, to: recipients, date: targetDate };
