@@ -144,7 +144,7 @@ export class FuelService {
 
   async findAll(truckId?: string, pumpId?: string, user?: any) {
     let sql = `
-      SELECT f.*, t.truck_no, p.name as pump_name, tr.trip_no,
+      SELECT f.*, t.truck_no, p.name as pump_name, tr.trip_no, tr.company_code,
              (f.trip_id IS NOT NULL OR EXISTS (
                SELECT 1 FROM dispatches d
                WHERE d.truck_id = f.truck_id AND d.is_cancelled = false
