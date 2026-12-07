@@ -164,6 +164,11 @@ export default function FuelPage() {
           data={fuelRecords}
           searchKey="truck_no"
           searchPlaceholder="Search truck number..."
+          rowClassName={(row) => {
+            if (row.company_code === 'RANBIR_LOGISTICS') return 'bg-emerald-50/50 hover:bg-emerald-100/70 border-l-4 border-l-emerald-500';
+            if (row.company_code === 'RS_TRANSPORT') return 'bg-blue-50/40 hover:bg-blue-100/60 border-l-4 border-l-blue-500';
+            return 'hover:bg-slate-50/90';
+          }}
           emptyMessage="No fuel transactions recorded yet"
         />
       </div>
