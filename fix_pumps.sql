@@ -25,7 +25,14 @@ JOIN pumps p_new ON p_new.name = 'SAMANDEEP ONENESS'
 SET ft.pump_id = p_new.id
 WHERE p_old.name IN ('SAMANDEEP', 'SAMANDIP');
 
+INSERT IGNORE INTO pumps (id, name, is_active) VALUES (UUID(), 'SODHI PUMP', 1);
+UPDATE fuel_transactions ft
+JOIN pumps p_old ON ft.pump_id = p_old.id
+JOIN pumps p_new ON p_new.name = 'SODHI PUMP'
+SET ft.pump_id = p_new.id
+WHERE p_old.name IN ('SODHI');
+
 -- 3. Remove orphaned duplicate pump rows
-DELETE FROM pumps WHERE name IN ('CJ OIL', 'ROMANA', 'SAMANDEEP', 'SAMANDIP');
+DELETE FROM pumps WHERE name IN ('CJ OIL', 'ROMANA', 'SAMANDEEP', 'SAMANDIP', 'SODHI');
 
 COMMIT;
