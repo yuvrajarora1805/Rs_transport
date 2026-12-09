@@ -50,7 +50,28 @@ export default function TripsPage() {
   };
 
   const columns: Column<Trip>[] = [
-    { key: 'tripNo', header: 'Trip / SR No', render: (row) => <span className="font-semibold text-blue-600">{row.tripNo || (row as any).trip_no}</span> },
+    {
+      key: 'tripNo',
+      header: 'Trip / SR No',
+      render: (row) => {
+        const code = (row as any).company_code || (row as any).companyCode || 'RS_TRANSPORT';
+        const isRanbir = code.includes('RANBIR');
+        return (
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-blue-600">{row.tripNo || (row as any).trip_no}</span>
+            <span
+              className={`px-1.5 py-0.5 text-[10px] font-bold rounded border ${
+                isRanbir
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : 'bg-blue-50 text-blue-700 border-blue-200'
+              }`}
+            >
+              {isRanbir ? 'RANBIR' : 'RS'}
+            </span>
+          </div>
+        );
+      },
+    },
     { key: 'unloadingDate', header: 'Unload Date', render: (row) => formatDate(row.unloadingDate || (row as any).unloading_date) },
     {
       key: 'truckNo', header: 'Truck No',
