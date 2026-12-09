@@ -22,6 +22,32 @@ export class PumpsService {
     return this.findOne(id);
   }
 
+  async update(
+    id: string,
+    dto: { name?: string; contactNo?: string; address?: string; openingBalance?: number },
+  ) {
+    const existing = await this.db.query('SELECT id FROM pumps WHERE id = ?', [id]);
+    if (existing.rows.length === 0) {
+      throw new NotFoundException('Pump not found');
+    }
+    if (dto.name) {
+      const dup = await this.db.query('SELECT id FROM pumps WHERE name = ? AND id != ?', [dto.name, id]);
+      if (dup.rows.length > 0) {
+        throw new ConflictException(`Pump "${dto.name}" already exists`);
+      }
+    }
+    await this.db.query(
+      `UPDATE pumps
+       SET name = COALESCE(?, name),
+           contact_no = COALESCE(?, contact_no),
+           address = COALESCE(?, address),
+           opening_balance = COALESCE(?, opening_balance)
+       WHERE id = ?`,
+      [dto.name || null, dto.contactNo ?? null, dto.address ?? null, dto.openingBalance ?? null, id],
+    );
+    return this.findOne(id);
+  }
+
   async findAll() {
     const res = await this.db.query(`
       SELECT p.*,

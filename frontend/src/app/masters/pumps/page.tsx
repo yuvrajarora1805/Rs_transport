@@ -12,7 +12,9 @@ export default function PumpsMasterPage() {
   const [pumps, setPumps] = useState<Pump[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingPump, setEditingPump] = useState<Pump | null>(null);
   const [newName, setNewName] = useState('');
+  const [newContact, setNewContact] = useState('');
   const [newOpening, setNewOpening] = useState('0');
   const [saving, setSaving] = useState(false);
 
@@ -75,14 +77,28 @@ export default function PumpsMasterPage() {
     },
     {
       key: 'actions',
-      header: 'Ledger',
+      header: 'Actions',
       render: (row) => (
-        <Link
-          href={`/masters/pumps/${row.id}`}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
-        >
-          View Statement →
-        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingPump(row);
+              setNewName(row.name || '');
+              setNewContact(row.contactNo || (row as any).contact_no || '');
+              setNewOpening(String(row.openingBalance ?? (row as any).opening_balance ?? 0));
+            }}
+            className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline"
+          >
+            Edit
+          </button>
+          <Link
+            href={`/masters/pumps/${row.id}`}
+            className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+          >
+            View Statement →
+          </Link>
+        </div>
       ),
     },
   ];
@@ -113,10 +129,12 @@ export default function PumpsMasterPage() {
         />
       </div>
 
-      {showAdd && (
+      {(showAdd || editingPump) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
-            <h3 className="font-bold text-slate-900 text-base">Add Petrol Pump</h3>
+            <h3 className="font-bold text-slate-900 text-base">
+              {editingPump ? 'Edit Petrol Pump' : 'Add Petrol Pump'}
+            </h3>
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Pump Name *</label>
@@ -126,6 +144,16 @@ export default function PumpsMasterPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value.toUpperCase())}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm uppercase"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Contact No</label>
+                <input
+                  type="text"
+                  placeholder="Optional"
+                  value={newContact}
+                  onChange={(e) => setNewContact(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
                 />
               </div>
               <div>
@@ -140,28 +168,50 @@ export default function PumpsMasterPage() {
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setShowAdd(false)} className="px-4 py-2 text-sm text-slate-600">Cancel</button>
+              <button
+                type="button"
+                onClick={() => { setShowAdd(false); setEditingPump(null); }}
+                className="px-4 py-2 text-sm text-slate-600"
+              >
+                Cancel
+              </button>
               <button
                 type="button"
                 disabled={!newName.trim() || saving}
                 onClick={async () => {
                   setSaving(true);
                   try {
-                    await apiFetch('/masters/pumps', {
-                      method: 'POST',
-                      body: JSON.stringify({ name: newName.trim(), openingBalance: Number(newOpening || 0) }),
-                    });
-                    setShowAdd(false);
+                    if (editingPump) {
+                      await apiFetch(`/masters/pumps/${editingPump.id}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                          name: newName.trim(),
+                          contactNo: newContact.trim() || null,
+                          openingBalance: Number(newOpening || 0),
+                        }),
+                      });
+                      setEditingPump(null);
+                    } else {
+                      await apiFetch('/masters/pumps', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          name: newName.trim(),
+                          contactNo: newContact.trim() || null,
+                          openingBalance: Number(newOpening || 0),
+                        }),
+                      });
+                      setShowAdd(false);
+                    }
                     await loadPumps();
                   } catch (err: any) {
-                    alert(err.message || 'Failed to add pump');
+                    alert(err.message || 'Failed to save pump');
                   } finally {
                     setSaving(false);
                   }
                 }}
                 className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
               >
-                {saving ? 'Saving...' : 'Add Pump'}
+                {saving ? 'Saving...' : editingPump ? 'Save Changes' : 'Add Pump'}
               </button>
             </div>
           </div>

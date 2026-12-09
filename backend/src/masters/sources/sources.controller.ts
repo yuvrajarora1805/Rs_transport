@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Req, UseGuards, ForbiddenException } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { SourcesService } from './sources.service';
 import { CreateSourceDto } from './dto/create-source.dto';
@@ -29,12 +29,18 @@ export class SourcesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() body: { name: string }) {
+  update(@Param('id') id: string, @Body() body: { name: string }, @Req() req: any) {
+    if (req.user?.role === 'STAFF') {
+      throw new ForbiddenException('Staff cannot edit booking sources');
+    }
     return this.sourcesService.update(id, body.name);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: string, @Req() req: any) {
+    if (req.user?.role === 'STAFF') {
+      throw new ForbiddenException('Staff cannot delete booking sources');
+    }
     return this.sourcesService.remove(id);
   }
 }

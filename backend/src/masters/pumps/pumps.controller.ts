@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, Param, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { PumpsService } from './pumps.service';
 import { CreatePumpDto } from './dto/create-pump.dto';
@@ -21,6 +21,14 @@ export class PumpsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.pumpsService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id') id: string,
+    @Body() body: { name?: string; contactNo?: string; address?: string; openingBalance?: number },
+  ) {
+    return this.pumpsService.update(id, body);
   }
 
   @Post(':id/settle')
